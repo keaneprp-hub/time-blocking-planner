@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-view="week">
+<html lang="en" data-view="month">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -22,17 +22,12 @@ button:disabled{opacity:.4;cursor:default}
 .menu{position:relative}
 .menu summary{list-style:none}
 .menu summary::-webkit-details-marker{display:none}
-.menu>div{position:absolute;right:0;top:calc(100% + 6px);z-index:30;min-width:240px;display:grid;gap:2px;padding:6px;background:var(--bg);border:1px solid var(--ln);border-radius:10px;box-shadow:0 10px 28px rgb(0 0 0/.18)}
+.menu>div{position:absolute;right:0;top:calc(100% + 6px);z-index:30;min-width:260px;display:grid;gap:2px;padding:6px;background:var(--bg);border:1px solid var(--ln);border-radius:10px;box-shadow:0 10px 28px rgb(0 0 0/.18)}
 .menu>div>*{border:0;width:100%;justify-content:flex-start}
 .seg{display:inline-grid;grid-auto-flow:column;grid-auto-columns:1fr;border:1px solid var(--ln);border-radius:10px;overflow:hidden}
 .seg button{border:0;border-radius:0;justify-content:center;min-height:42px;padding:0 16px}
 .seg [aria-pressed=true]{background:var(--ink);color:var(--bg)}
-.bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:0 16px 12px}
-.ic{width:42px;padding:0;justify-content:center;font-size:22px;line-height:1}
-#range{margin-left:4px;font-size:16px;font-weight:600;font-variant-numeric:tabular-nums}
-#range small{margin-left:8px;font-size:14px;font-weight:400;color:var(--mut)}
-.cw{display:flex;align-items:center;gap:8px;margin-left:auto;font-size:14px;color:var(--mut)}
-.cw select{width:auto;margin:0;min-height:40px;padding:0 8px}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:0 16px 12px}
 .tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;padding:0 16px 12px}
 .tabs button{flex-direction:column;align-items:stretch;justify-content:center;gap:6px;padding:6px 10px;min-height:54px}
 .tabs [aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -71,8 +66,8 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) clamp(
 .sm .warn{top:50%;transform:translateY(-50%);width:14px;height:14px}
 /* week view: five days side by side */
 .wkh{position:sticky;top:0;z-index:9;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:0 12px 0 64px;padding:8px 0 6px;background:var(--bg);border-bottom:1px solid var(--ln)}
-.wkh button{min-height:36px;padding:3px 2px;flex-wrap:wrap;justify-content:center;gap:0 4px;line-height:1.2;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden}
-.wkh .td{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.wkh button{min-height:36px;padding:3px 2px;justify-content:center;line-height:1.2;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden}
+.wkh .td{text-decoration:underline 2px;text-underline-offset:4px}
 .wlanes{position:absolute;left:64px;right:12px;top:0;bottom:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
 .wlanes .lane{position:relative;left:auto;right:auto;top:auto;bottom:auto}
 .wlanes .blk{padding:2px 5px}
@@ -86,24 +81,24 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) clamp(
 .wlanes .gap{padding:2px 4px;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .nowl{position:absolute;left:0;right:0;border-top:2px solid var(--red);z-index:7;pointer-events:none}
 .nowl::before{content:"";position:absolute;left:-4px;top:-5px;width:8px;height:8px;border-radius:50%;background:var(--red)}
-/* month view: the 4-week cycle W1-W4, meetings only */
+/* month view: W1-W4 */
 .mon{padding:12px 12px 28px;overflow-x:auto}
-.mg{display:grid;grid-template-columns:78px repeat(5,minmax(0,1fr));gap:4px;min-width:540px}
+.mg{display:grid;grid-template-columns:64px repeat(5,minmax(0,1fr));gap:4px;min-width:540px}
 .mh{padding:0 6px 2px;font-size:13px;font-weight:600;color:var(--mut)}
 .mw{flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:1px;min-height:0;padding:8px;border-radius:8px;background:var(--panel);font-size:13px;color:var(--mut);text-align:left;font-variant-numeric:tabular-nums}
 .mw b{font-size:17px;color:var(--ink)}
-.mw.tw{background:var(--ink);border-color:var(--ink);color:var(--bg)}
-.mw.tw b{color:var(--bg)}
-.mc{min-height:110px;padding:6px;border:1px solid var(--ln);border-radius:8px;display:flex;flex-direction:column;gap:3px}
-.mc.tw{background:color-mix(in srgb,var(--sky) 7%,var(--bg))}
-.mc.today{border:2px solid var(--red);padding:5px}
-.md{font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums}
-.mc.today .md{color:var(--red);font-weight:700}
-.chip{display:block;width:100%;min-height:0;padding:2px 6px;border:0;border-left:3px solid var(--c);border-radius:4px;background:color-mix(in srgb,var(--c) 14%,var(--bg));font-size:12.5px;line-height:1.35;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mw,.mg>.mh:first-child{position:sticky;left:0;z-index:2}
+.mw{box-shadow:0 0 0 3px var(--bg),-12px 0 0 3px var(--bg)}
+.mg>.mh:first-child{background:var(--bg);box-shadow:-12px 0 0 var(--bg),3px 0 0 var(--bg)}
+.mc{min-height:96px;padding:6px;border:1px solid var(--ln);border-radius:8px;display:flex;flex-direction:column;gap:3px}
+.md{min-height:16px;font-size:12px;line-height:16px;color:var(--mut);font-variant-numeric:tabular-nums}
+.chip{display:block;width:100%;min-height:0;padding:2px 6px;border:0;border-left:3px solid var(--c);border-radius:4px;background:color-mix(in srgb,var(--c) 14%,var(--bg));font-size:12.5px;line-height:1.35;text-align:left;white-space:normal;overflow-wrap:break-word}
 .chip:hover:not(:disabled){border-color:var(--c);background:color-mix(in srgb,var(--c) 24%,var(--bg))}
-.chip span{margin-right:5px;color:var(--mut);font-variant-numeric:tabular-nums}
+.chip span{margin-right:1px;font-size:11.5px;color:var(--mut);white-space:nowrap;font-variant-numeric:tabular-nums}
+.chip.ov{outline:2px dashed var(--red);outline-offset:-2px}
 .chip.sel{outline:2px solid var(--c);outline-offset:1px}
-.mempty{margin:12px 0 0}
+.mon{container-type:inline-size}
+@container (max-width:720px){.mg{grid-template-columns:46px repeat(5,minmax(0,1fr));gap:3px}.mw{padding:6px 5px}.mw b{font-size:15px}.mc{padding:4px 3px}.md{font-size:11px}.chip{padding:2px 4px;font-size:12px}.chip span{font-size:11px}}
 aside{overflow-y:auto;background:var(--panel);border-left:1px solid var(--ln);padding:16px 16px 24px}
 #ed{background:var(--bg);border:1px solid var(--ln);border-radius:12px;padding:14px;margin-bottom:18px;display:grid;gap:12px}
 .edh{display:flex;justify-content:space-between;align-items:center;gap:8px}
@@ -115,12 +110,15 @@ input[type=color]{width:52px;height:44px;padding:2px;border:1px solid var(--ln);
 .cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(94px,1fr));gap:6px;margin-top:4px}
 .cats button{padding:0 8px;font-size:14px;justify-content:flex-start}
 .cats [aria-pressed=true]{border:2px solid var(--c);background:color-mix(in srgb,var(--c) 15%,var(--bg));font-weight:600}
+.cats span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sw{display:inline-block;width:12px;height:12px;border-radius:3px;flex:none}
 .r2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 .r3{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .r3 select{width:auto;flex:1 1 130px;margin:0}
 .ghost{border-color:transparent;background:none;color:var(--mut);padding:0 6px}
 .danger{color:var(--red);border-color:color-mix(in srgb,var(--red) 45%,var(--ln))}
+.hint{display:block;margin-top:-6px;font-size:13px;color:var(--mut)}
+.hint:empty{display:none}
 .scope{margin:0;font-size:15px;font-weight:600}
 .kp{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 16px;margin:12px 0 10px}
 .kp b{display:block;font-size:24px;line-height:1.1;white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -138,7 +136,6 @@ ul{list-style:none;margin:0;padding:0}
 #ovl li>span,#wat li>span:last-child{color:var(--mut);font-variant-numeric:tabular-nums;white-space:nowrap}
 #wat li>span:last-child{white-space:normal;color:var(--ink)}
 .lk{min-height:32px;padding:0;border:0;background:none;color:var(--red);font-weight:600;text-align:left;display:block}
-.lk small{display:block;font-size:12px;font-weight:400;color:var(--mut)}
 .none{color:var(--mut)}
 .wt{display:inline-flex;align-items:center;gap:4px;flex:none;color:var(--sky);font-weight:600;font-variant-numeric:tabular-nums}
 .note{margin:20px 0 0;font-size:13px;color:var(--mut)}
@@ -150,12 +147,6 @@ ul{list-style:none;margin:0;padding:0}
 .cr .sw{width:14px;height:14px}
 .cr input[type=text]{margin-top:0;flex:1 1 auto}
 #catReset{justify-self:start}
-.fq button{--c:var(--ink)}
-.fq [data-f=""]{grid-column:1/-1}
-.cats.wks{grid-template-columns:repeat(auto-fit,minmax(56px,1fr))}
-.wks button{justify-content:center;--c:var(--ink)}
-.hint{display:block;margin-top:6px;font-size:13px;color:var(--mut)}
-.hint:empty{display:none}
 .mt{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
 .mt th{padding:4px 0;font-size:12px;font-weight:600;color:var(--mut);text-align:left;vertical-align:bottom;border-bottom:1px solid var(--ln)}
 .mt td{padding:6px 0;border-bottom:1px solid var(--ln);white-space:nowrap}
@@ -164,7 +155,6 @@ ul{list-style:none;margin:0;padding:0}
 #mtg{container-type:inline-size}
 @container (max-width:259px){.mt{font-size:13px}.mt th{font-size:11px}.mt th+th,.mt td+td{padding-left:5px}}
 .mo{margin:4px 0 0;font-size:14px;color:var(--mut)}
-.mo b{color:var(--ink)}
 .mx{margin-top:8px}
 .mx summary{min-height:36px;font-size:14px;list-style:none}
 .mx summary::-webkit-details-marker{display:none}
@@ -183,7 +173,6 @@ ul{list-style:none;margin:0;padding:0}
  .tabs{gap:4px;padding:0 10px 10px}
  .tabs button{padding:6px}
  .bar{padding:0 10px 10px}
- .cw{margin-left:0}
 }
 /* Week and Month need the width: below 900px they take the full page and the summary moves underneath */
 @media (min-width:600px) and (max-width:899px){
@@ -201,8 +190,8 @@ ul{list-style:none;margin:0;padding:0}
  <h1>Time blocking planner</h1>
  <div class="seg" id="views" role="group" aria-label="View">
   <button type="button" data-v="day" aria-pressed="false">Day</button>
-  <button type="button" data-v="week" aria-pressed="true">Week</button>
-  <button type="button" data-v="month" aria-pressed="false">Month</button>
+  <button type="button" data-v="week" aria-pressed="false">Week</button>
+  <button type="button" data-v="month" aria-pressed="true">Month</button>
  </div>
  <div class="acts">
   <button type="button" id="undo" title="Undo (Ctrl+Z)">Undo</button>
@@ -211,21 +200,17 @@ ul{list-style:none;margin:0;padding:0}
   <details class="menu" id="menu">
    <summary>More</summary>
    <div>
-    <button type="button" id="resetDay">Reset this day to typical</button>
-    <button type="button" id="resetWeek">Reset whole week to typical</button>
-    <button type="button" id="exp">Export week (.json)</button>
-    <label class="btn" for="imp">Import week (.json)</label>
+    <button type="button" id="resetWeek">Reset this week to the built-in plan</button>
+    <button type="button" id="resetAll">Reset all 4 weeks to the built-in plan</button>
+    <button type="button" id="exp">Export W1–W4 (.json)</button>
+    <label class="btn" for="imp">Import (.json, one or more files)</label>
    </div>
   </details>
-  <input type="file" id="imp" accept=".json,application/json" hidden>
+  <input type="file" id="imp" accept=".json,application/json" multiple hidden>
  </div>
 </header>
 <div class="bar" id="nav" hidden>
- <button type="button" class="ic" id="prev" aria-label="Previous week">‹</button>
- <button type="button" class="ic" id="next" aria-label="Next week">›</button>
- <button type="button" id="today">This week</button>
- <span id="range"></span>
- <label class="cw">This week is<select id="cwSel"><option value="0">W1</option><option value="1">W2</option><option value="2">W3</option><option value="3">W4</option></select></label>
+ <div class="seg" id="wsel" role="group" aria-label="Week of the month"></div>
 </div>
 <nav class="tabs" id="tabs" role="tablist" aria-label="Days"></nav>
 <main>
@@ -242,12 +227,11 @@ ul{list-style:none;margin:0;padding:0}
   <section id="ed" hidden aria-label="Edit block">
    <div class="edh"><div><strong>Edit block</strong><span id="edMeta"></span></div><button type="button" id="edClose">Done</button></div>
    <label>Name<input type="text" id="edName" maxlength="80" autocomplete="off"></label>
+   <span class="hint" id="edOcc"></span>
    <div><span class="lb">Category</span><div class="cats" id="edCats"></div></div>
-   <div><span class="lb">Meeting frequency</span><div class="cats fq" id="edFreq"></div><span class="hint" id="edFreqHint"></span></div>
-   <div id="edWkRow" hidden><span class="lb" id="edWkLb">Which weeks</span><div class="cats wks" id="edWk"></div></div>
    <div class="r3"><label for="edCol">Colour</label><input type="color" id="edCol"><button type="button" id="edColReset" class="ghost">Use category colour</button></div>
    <div class="r2"><label>Start<select id="edS"></select></label><label>End<select id="edE"></select></label></div>
-   <div class="r3"><button type="button" id="edDup">Duplicate</button><select id="edCopy" aria-label="Copy to another day"></select><button type="button" id="edDel" class="danger">Delete</button></div>
+   <div class="r3"><button type="button" id="edDup">Duplicate</button><select id="edCopy" aria-label="Copy to another day or week"></select><button type="button" id="edDel" class="danger">Delete</button></div>
   </section>
   <p class="scope" id="scope"></p>
   <div class="kp"><div><b id="kPl"></b><span>planned</span></div><div><b id="kUn"></b><span>unplanned of <span id="kTot"></span></span></div></div>
@@ -266,66 +250,66 @@ ul{list-style:none;margin:0;padding:0}
 <script>
 {
 const $=i=>document.getElementById(i);
-const HH=64,D0=300,D1=1380,SN=15,PPM=HH/60,KEY='time-blocks-v1',UIKEY='time-blocks-ui';
-const CATS=[{k:'work',n:'Work',c:'#2563eb'},{k:'health',n:'Health',c:'#16a34a'},{k:'meals',n:'Meals',c:'#e07b00'},{k:'learn',n:'Learning',c:'#7c3aed'},{k:'pers',n:'Personal',c:'#db2777'},{k:'rout',n:'Routine',c:'#64748b'}];
+const HH=64,D0=300,D1=1380,SN=15,PPM=HH/60,KEY='time-blocks-v2',UIKEY='time-blocks-ui2',NW=4;
+const CATS=[{k:'work',n:'Production',c:'#2563eb'},{k:'health',n:'Performance & Goverance',c:'#16a34a'},{k:'meals',n:'Quality',c:'#e07b00'},{k:'learn',n:'Safety',c:'#7c3aed'},{k:'pers',n:'Operation',c:'#db2777'},{k:'rout',n:'Gemba',c:'#64748b'}];
 const CM=Object.fromEntries(CATS.map(c=>[c.k,c]));
 const DAYS=[['mon','Mon','Monday'],['tue','Tue','Tuesday'],['wed','Wed','Wednesday'],['thu','Thu','Thursday'],['fri','Fri','Friday']];
 const DN=Object.fromEntries(DAYS.map(d=>[d[0],d[2]]));
 const DI=Object.fromEntries(DAYS.map((d,i)=>[d[0],i]));
+const WN=['W1','W2','W3','W4'];
 const WATER=[720,1020,1260];
-const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-/* Typical week: a sample to edit, or replace with More > Import. */
-const AM=['05:00-05:30|Sleep|health','05:30-06:00|Wake up & shower|rout','06:00-06:30|Breakfast|meals','06:30-07:15|Commute to work|rout','07:15-08:00|Emails & plan the day|work','08:00-08:30|Daily stand-up|work','08:30-09:00|Daily team review|work','12:00-13:00|Lunch|meals'];
-const EOD=['22:00-22:30|Wind down|rout','22:30-23:00|Sleep|health'];
-const TPL={
-mon:[...AM,'09:15-11:15|Team workshop|work','11:15-12:00|Follow-ups & emails|work','13:00-14:00|1-on-1 (bi-weekly)|work','14:00-15:00|Focus work|work','15:00-15:30|Change review (bi-weekly)|work','15:30-17:00|Focus work|work','17:00-18:00|Training session|work','18:00-18:30|Status check|work','18:30-19:15|Commute home|rout','19:15-20:00|Dinner|meals','20:00-22:00|Family time|pers',...EOD],
-tue:[...AM,'09:15-10:15|Department meeting|work','10:15-12:00|Focus work|work','13:00-14:00|Improvement meeting|work','14:00-17:00|Focus work|work','17:00-17:45|Commute home|rout','18:00-19:00|Exercise|health','19:00-19:45|Dinner|meals','20:00-21:00|Study|learn','21:00-22:00|Family time|pers',...EOD],
-wed:[...AM,'09:15-10:45|Site walk|work','10:45-11:45|Business review (bi-weekly)|work','13:00-13:30|Problem-solving review (bi-weekly)|work','13:30-17:00|Focus work|work','17:00-17:45|Commute home|rout','18:00-19:00|Errands & groceries|pers','19:00-19:45|Dinner|meals','20:00-22:00|Family time|pers',...EOD],
-thu:[...AM,'09:15-10:15|Performance review|work','10:15-12:00|Focus work|work','13:00-13:30|Digital projects (bi-weekly)|work','13:30-14:00|Operations meeting|work','14:00-17:00|Focus work|work','17:00-17:45|Commute home|rout','18:00-19:00|Exercise|health','19:00-19:45|Dinner|meals','20:00-21:00|Study|learn','21:00-22:00|Family time|pers',...EOD],
-fri:[...AM,'09:00-10:00|Safety review (bi-weekly)|work','10:00-12:00|Focus work|work','13:00-16:00|Focus work|work','16:00-17:00|Week wrap-up & next-week plan|work','17:00-17:45|Commute home|rout','18:00-19:00|Exercise|health','19:00-20:30|Dinner out|meals','20:30-22:30|Free time|pers','22:30-23:00|Sleep|health']};
+/* Built-in plan: the four exported week files, W1-W4 of the month (in those files W1 = W3 and W2 = W4). */
+const TPL=[
+{
+ mon:['08:30-09:00|DMS 2|pers','09:00-09:30|DMS 3|pers','09:30-09:45|DMS 4|pers','10:00-11:45|SGA|health','13:00-14:00|1-on-1 (bi-weekly)|meals','14:00-14:30|OT Governance|health','16:00-17:00|6 Star Training Session|work'],
+ tue:['08:30-09:00|DMS 2|pers','09:00-09:30|DMS 3|pers','09:30-09:45|DMS 4|pers','10:00-10:30|Gemba Healthcheck|rout','11:00-12:00|Kaizen Meeting|work','13:00-14:00|Pillar Meeting 1|health','14:00-15:00|Pillar Meetings 2|health'],
+ wed:['08:30-09:00|DMS 2|pers','09:00-09:30|DMS 3|pers','09:30-09:45|DMS 4|pers','10:30-11:00|RCA Review (bi-weekly)|health','11:00-12:00|Line Business Board (bi-weekly)|health','13:30-15:00|Gemba|rout','15:00-16:00|QCMS Meetings|meals'],
+ thu:['08:30-09:00|DMS 2|pers','09:00-09:30|DMS 3|pers','09:30-09:45|DMS 4|pers','10:00-10:30|Health Check|health','11:00-12:00|GE Yield|health','13:00-13:30|Production Meeting|work','13:30-14:00|Digital & Automation (bi-weekly)|health','14:00-15:00|(Bi-Weekly) HSE Meetings|learn'],
+ fri:['08:30-09:00|DMS 2|pers','09:00-09:30|DMS 3|pers','09:30-09:45|DMS 4|pers']
+},
+{
+ mon:['08:30-09:00|DMS 2|pers','09:00-09:30|DMS 3|pers','09:30-09:45|DMS 4|pers','10:00-11:45|SGA|health','14:30-15:00|OT Governance|health','16:00-17:00|6 Star Training Session|work'],
+ tue:['08:30-09:00|DMS 2|pers','09:00-09:30|DMS 3|pers','09:30-09:45|DMS 4|pers','10:00-10:30|Gemba Healthcheck|rout','11:00-12:00|Kaizen Meeting|work','14:00-15:00|Pillar Meeting 1|work'],
+ wed:['08:30-09:00|DMS 2|pers','09:00-09:30|DMS 3|pers','09:30-09:45|DMS 4|pers','13:30-15:00|Gemba|rout','15:00-16:00|QCMS Meetings|meals'],
+ thu:['08:30-09:00|DMS 2|pers','09:00-09:30|DMS 3|pers','09:30-09:45|DMS 4|pers','10:00-10:30|Health Check|health','11:00-12:00|GE Yield|health','13:00-13:30|Production Meeting|work'],
+ fri:['08:30-09:00|DMS 2|pers','09:00-09:30|DMS 3|pers','09:30-09:45|DMS 4|pers']
+},
+{
+ mon:['08:30-09:00|DMS 2|pers','09:00-09:30|DMS 3|pers','09:30-09:45|DMS 4|pers','10:00-11:45|SGA|health','13:00-14:00|1-on-1 (bi-weekly)|meals','14:00-14:30|OT Governance|health','16:00-17:00|6 Star Training Session|work'],
+ tue:['08:30-09:00|DMS 2|pers','09:00-09:30|DMS 3|pers','09:30-09:45|DMS 4|pers','10:00-10:30|Gemba Healthcheck|rout','11:00-12:00|Kaizen Meeting|work','13:00-14:00|Pillar Meeting 1|health','14:00-15:00|Pillar Meetings 2|health'],
+ wed:['08:30-09:00|DMS 2|pers','09:00-09:30|DMS 3|pers','09:30-09:45|DMS 4|pers','10:30-11:00|RCA Review (bi-weekly)|health','11:00-12:00|Line Business Board (bi-weekly)|health','13:30-15:00|Gemba|rout','15:00-16:00|QCMS Meetings|meals'],
+ thu:['08:30-09:00|DMS 2|pers','09:00-09:30|DMS 3|pers','09:30-09:45|DMS 4|pers','10:00-10:30|Health Check|health','11:00-12:00|GE Yield|health','13:00-13:30|Production Meeting|work','13:30-14:00|Digital & Automation (bi-weekly)|health','14:00-15:00|(Bi-Weekly) HSE Meetings|learn'],
+ fri:['08:30-09:00|DMS 2|pers','09:00-09:30|DMS 3|pers','09:30-09:45|DMS 4|pers']
+},
+{
+ mon:['08:30-09:00|DMS 2|pers','09:00-09:30|DMS 3|pers','09:30-09:45|DMS 4|pers','10:00-11:45|SGA|health','14:30-15:00|OT Governance|health','16:00-17:00|6 Star Training Session|work'],
+ tue:['08:30-09:00|DMS 2|pers','09:00-09:30|DMS 3|pers','09:30-09:45|DMS 4|pers','10:00-10:30|Gemba Healthcheck|rout','11:00-12:00|Kaizen Meeting|work','14:00-15:00|Pillar Meeting 1|work'],
+ wed:['08:30-09:00|DMS 2|pers','09:00-09:30|DMS 3|pers','09:30-09:45|DMS 4|pers','13:30-15:00|Gemba|rout','15:00-16:00|QCMS Meetings|meals'],
+ thu:['08:30-09:00|DMS 2|pers','09:00-09:30|DMS 3|pers','09:30-09:45|DMS 4|pers','10:00-10:30|Health Check|health','11:00-12:00|GE Yield|health','13:00-13:30|Production Meeting|work'],
+ fri:['08:30-09:00|DMS 2|pers','09:00-09:30|DMS 3|pers','09:30-09:45|DMS 4|pers']
+}];
 const DROP='<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M12 2.5C9 7 5.5 10.4 5.5 14.3a6.5 6.5 0 0 0 13 0C18.5 10.4 15 7 12 2.5z" fill="currentColor"/></svg>';
 const WARN='<svg class="warn" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8 1.6 21h20.8L12 2.8z" fill="currentColor"/><path d="M12 9.5v5.2M12 17.6v.4" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg>';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const tm=s=>{const[h,m]=s.split(':');return h*60+ +m};
 const fmt=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
 const dur=m=>{m=Math.round(m);const h=Math.floor(m/60),r=m%60;return h&&r?h+'h '+r+'m':h?h+'h':r+'m'};
-/* meeting frequency: m = times one block happens in a month of 4 weeks (a W1-W4 cycle).
-   A daily meeting is one block on each weekday tab, so each of those blocks happens 4 times a month. */
-const FQ=[{k:'daily',n:'Daily',m:4},{k:'weekly',n:'Weekly',m:4},{k:'biweekly',n:'Bi-weekly',m:2},{k:'monthly',n:'Monthly',m:1}];
-const FM=Object.fromEntries(FQ.map(f=>[f.k,f]));
 const norm=t=>String(t||'').trim().toLowerCase();
 const clamp=(v,a,b)=>Math.min(Math.max(v,a),b);
 const snap=v=>Math.round(v/SN)*SN;
 let seq=0;
 const nid=()=>'b'+Date.now().toString(36)+(seq++).toString(36);
 const todayKey=()=>['sun','mon','tue','wed','thu','fri','sat'][new Date().getDay()];
-/* Calendar weeks. The plan repeats on a 4-week cycle: bi-weekly = W1 + W3 (or W2 + W4), monthly = one of W1-W4.
-   By default ISO WK1 of 2027 (Mon 4 Jan 2027) is W1, so WK1, 5, 9 ... are W1; "This week is" shifts the cycle (saved as cyc). */
-const EPOCH=Date.UTC(2027,0,4),WMS=6048e5;
-const addDays=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
-const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-const same=(a,b)=>ymd(a)===ymd(b);
-const utc=d=>Date.UTC(d.getFullYear(),d.getMonth(),d.getDate());
-const monOf=d=>addDays(d,-((d.getDay()+6)%7));
-const thisMon=()=>{const t=new Date(),k=t.getDay();return addDays(monOf(t),k===0||k===6?7:0)};
-const mod4=n=>((n%4)+4)%4;
-const cwOf=m=>mod4(Math.round((utc(m)-EPOCH)/WMS)+cyc);
-const cycStart=m=>addDays(m,-7*cwOf(m));
-const isoWk=m=>{const th=addDays(m,3),w1=monOf(new Date(th.getFullYear(),0,4));return 1+Math.round((utc(m)-utc(w1))/WMS)};
-function rangeTxt(a,n){
- const b=addDays(a,n),A=`${a.getDate()} ${MON[a.getMonth()]}`,B=`${b.getDate()} ${MON[b.getMonth()]} ${b.getFullYear()}`;
- return a.getFullYear()!==b.getFullYear()?`${A} ${a.getFullYear()} – ${B}`:a.getMonth()!==b.getMonth()?`${A} – ${B}`:`${a.getDate()} – ${B}`}
-const wOf=b=>b.f==='biweekly'?(b.w===1?1:0):b.f==='monthly'?(b.w>=1&&b.w<=3?b.w:0):0;
-const occurs=(b,w)=>b.f==='biweekly'?w%2===wOf(b):b.f==='monthly'?w===wOf(b):true;
-const occ=(l,w)=>w==null?l:l.filter(b=>occurs(b,w));
-const wTxt=b=>b.f==='biweekly'?(wOf(b)?'W2 & W4':'W1 & W3'):b.f==='monthly'?'W'+(wOf(b)+1):'';
-function tplDay(d){return TPL[d].map(x=>{const[t,n,c]=x.split('|'),[a,b]=t.split('-');return{id:nid(),t:n,c,s:tm(a),e:tm(b)}}).sort((a,b)=>a.s-b.s)}
-function tplWeek(){const o={};for(const[d]of DAYS)o[d]=tplDay(d);return o}
+/* how often a meeting runs is worked out from where its name appears in W1-W4 */
+const FQ=[{k:'daily',n:'Daily'},{k:'weekly',n:'Weekly'},{k:'biweekly',n:'Bi-weekly'},{k:'monthly',n:'Monthly'},{k:'other',n:'Other'}];
+const FM=Object.fromEntries(FQ.map(f=>[f.k,f]));
+function tplWeek(w){const o={};for(const[d]of DAYS)o[d]=(TPL[w][d]||[]).map(x=>{const[t,n,c]=x.split('|'),[a,b]=t.split('-');return{id:nid(),t:n,c,s:tm(a),e:tm(b)}}).sort((a,b)=>a.s-b.s);return o}
+const tplAll=()=>WN.map((_,w)=>tplWeek(w));
 function cleanNames(o){const r={};for(const c of CATS){const v=o&&typeof o[c.k]==='string'?o[c.k].trim().slice(0,24):'';r[c.k]=v||c.n}return r}
 const cn=k=>String(names[k]||'').trim()||CM[k].n;
-function clean(o){
+function cleanWeek(o,ids){
  if(!o||typeof o!=='object'||!DAYS.some(([k])=>Array.isArray(o[k])))return null;
- const out={},ids=new Set();
+ const out={};
  for(const[k]of DAYS){
   out[k]=(Array.isArray(o[k])?o[k]:[]).map(b=>{
    if(!b||typeof b!=='object')return null;
@@ -337,29 +321,31 @@ function clean(o){
    ids.add(id);
    const r={id,t:String(b.t??'').slice(0,80),c:CM[b.c]?b.c:'pers',s,e};
    if(typeof b.col==='string'&&/^#[0-9a-f]{6}$/i.test(b.col))r.col=b.col.toLowerCase();
-   if(FM[b.f]){r.f=b.f;if((b.f==='biweekly'&&b.w===1)||(b.f==='monthly'&&(b.w===1||b.w===2||b.w===3)))r.w=b.w}
    return r}).filter(Boolean).sort((a,b)=>a.s-b.s)}
  return out}
+function cleanWeeks(a){if(!Array.isArray(a)||a.length!==NW)return null;const ids=new Set(),out=a.map(w=>cleanWeek(w,ids));return out.every(Boolean)?out:null}
 
-let storeOK=true,raw=null,days=null,names=cleanNames(null),cyc=0;
+let storeOK=true,raw=null,weeks=null,names=null;
 try{raw=localStorage.getItem(KEY)}catch(e){storeOK=false}
-try{const j=JSON.parse(raw||'null');if(j&&j.v===1){days=clean(j.days);names=cleanNames(j.names);if(Number.isInteger(j.cyc))cyc=mod4(j.cyc)}}catch(e){}
-if(!days)days=tplWeek();
-let view='week';
-try{const u=JSON.parse(localStorage.getItem(UIKEY)||'null');if(u&&['day','week','month'].includes(u.view))view=u.view}catch(e){}
-let cur=DN[todayKey()]?todayKey():'mon',sel=null,wk0=thisMon(),hist=[],fut=[],drag=null,noClickUntil=0,saveT=0,toastT=0,catMode=false,catBefore=null,mOpen=false,tlTop=null;
-const snapStr=()=>JSON.stringify({days,names,cyc});
-const list=()=>days[cur];
+try{const j=JSON.parse(raw||'null');if(j&&j.v===2){weeks=cleanWeeks(j.weeks);names=cleanNames(j.names)}}catch(e){}
+if(!weeks){weeks=tplAll();names=cleanNames(null)}
+let view='month',cw=0;
+try{const u=JSON.parse(localStorage.getItem(UIKEY)||'null');if(u){if(['day','week','month'].includes(u.view))view=u.view;if([0,1,2,3].includes(u.w))cw=u.w}}catch(e){}
+let cur=DN[todayKey()]?todayKey():'mon',sel=null,hist=[],fut=[],drag=null,noClickUntil=0,saveT=0,toastT=0,catMode=false,catBefore=null,mOpen=false,tlTop=null;
+const snapStr=()=>JSON.stringify({weeks,names});
+const list=()=>weeks[cw][cur];
 const find=id=>list().find(b=>b.id===id);
 const els=new Map();
 const tabs=$('tabs'),lane=$('lane'),wl=$('wl'),nowEl=$('now'),tlw=$('tlw'),menu=$('menu');
 
-function save(){clearTimeout(saveT);saveT=setTimeout(()=>{try{const o={v:1,days,names};if(cyc)o.cyc=cyc;localStorage.setItem(KEY,JSON.stringify(o));storeOK=true}catch(e){storeOK=false}renderNote()},250)}
+function save(){clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify({v:2,weeks,names}));storeOK=true}catch(e){storeOK=false}renderNote()},250)}
+function saveUI(){try{localStorage.setItem(UIKEY,JSON.stringify({view,w:cw}))}catch(_){}}
 function pushHist(before){if(before===snapStr())return;hist.push(before);if(hist.length>100)hist.shift();fut=[];save()}
 function act(fn){const before=snapStr();fn();pushHist(before);render()}
-function restore(s){const o=JSON.parse(s);days=o.days;names=o.names;cyc=o.cyc||0}
+function restore(s){const o=JSON.parse(s);weeks=o.weeks;names=o.names}
 function undo(){if(!hist.length)return;fut.push(snapStr());restore(hist.pop());if(sel&&!find(sel))sel=null;save();render()}
 function redo(){if(!fut.length)return;hist.push(snapStr());restore(fut.pop());if(sel&&!find(sel))sel=null;save();render()}
+function reid(){const ids=new Set();for(const wk of weeks)for(const[d]of DAYS)for(const b of wk[d]){if(ids.has(b.id))b.id=nid();ids.add(b.id)}}
 
 function union(l){const out=[];for(const[s,e]of l.map(b=>[b.s,b.e]).sort((a,b)=>a[0]-b[0])){const z=out[out.length-1];if(z&&s<=z[1])z[1]=Math.max(z[1],e);else out.push([s,e])}return out}
 function stats(l){const cat={};for(const c of CATS)cat[c.k]=0;for(const b of l)cat[b.c]+=b.e-b.s;const pl=union(l).reduce((a,[s,e])=>a+e-s,0);return{cat,pl,un:D1-D0-pl}}
@@ -374,56 +360,58 @@ function layout(l){
   if(i<0){i=cols.length;cols.push(b.e)}else cols[i]=b.e;
   pos[b.id]={col:i,n:1};cl.push(b);cEnd=Math.max(cEnd,b.e)}
  flush();return pos}
+/* one entry per meeting name across W1-W4: times a month, minutes a month, the weeks and days it runs on */
+function meetings(){
+ const G=new Map();
+ weeks.forEach((wk,w)=>{for(const[d]of DAYS)for(const b of wk[d]){const k=norm(b.t);if(!k)continue;let g=G.get(k);if(!g){g={t:b.t.trim(),n:0,mo:0,ws:new Set(),ds:new Set()};G.set(k,g)}g.n++;g.mo+=b.e-b.s;g.ws.add(w);g.ds.add(d)}});
+ for(const g of G.values()){const ws=[...g.ws].sort();g.k=ws.length===NW&&g.n>=4*NW?'daily':ws.length===NW&&g.n===NW?'weekly':ws.length===2&&g.n===2&&ws[1]-ws[0]===2?'biweekly':ws.length===1&&g.n===1?'monthly':'other'}
+ return[...G.values()]}
+const fqTxt=g=>g.k==='other'?`${g.n}× a month`:FM[g.k].n;
+const dayTxt=g=>g.ds.size===DAYS.length?'Mon–Fri':DAYS.filter(([d])=>g.ds.has(d)).map(d=>d[1]).join(', ');
+const wkTxt=g=>g.ws.size===NW?'W1–W4':[...g.ws].sort().map(w=>WN[w]).join(', ');
 
 function buildStatic(){
  tabs.innerHTML=DAYS.map(([k,s])=>`<button type="button" role="tab" id="tab-${k}" data-d="${k}"><span class="dn"><span>${s}</span><b class="dot" title="Has overlaps" hidden></b></span><span class="mini"></span></button>`).join('');
  wl.innerHTML=DAYS.map(([k])=>`<div class="lane" data-d="${k}"><div class="gaps"></div><div class="nowl" hidden></div></div>`).join('');
- $('wkh').innerHTML=DAYS.map(([k,,n])=>`<button type="button" data-d="${k}" title="Open ${n} in Day view"></button>`).join('');
+ $('wkh').innerHTML=DAYS.map(([k,s,n])=>`<button type="button" data-d="${k}" title="Open ${n} in Day view">${s}</button>`).join('');
+ $('wsel').innerHTML=WN.map((n,w)=>`<button type="button" data-w="${w}" aria-pressed="false">${n}</button>`).join('');
  let h='';
  for(let x=5;x<=23;x++){const m=x*60,w=WATER.includes(m);h+=`<div class="hl${w?' w':''}" style="top:${(m-D0)*PPM}px">${w?DROP:''}${fmt(m)}</div>`}
  for(const w of WATER)h+=`<div class="wl" style="top:${(w-D0)*PPM}px" title="Water checkpoint"></div>`;
  $('tl').insertAdjacentHTML('afterbegin',h);
  $('tl').style.height=(D1-D0)*PPM+'px';
  document.documentElement.style.setProperty('--hh',HH+'px');
- $('edCats').innerHTML=CATS.map(c=>`<button type="button" data-k="${c.k}" style="--c:${c.c}"><i class="sw" style="background:${c.c}"></i><span>${c.n}</span></button>`).join('');
- $('catEd').innerHTML=CATS.map(c=>`<label class="cr"><i class="sw" style="background:${c.c}"></i><input type="text" id="cn-${c.k}" data-k="${c.k}" maxlength="24" placeholder="${c.n}" autocomplete="off" aria-label="Name for the ${c.n} category"></label>`).join('')+'<button type="button" id="catReset" class="ghost">Back to default names</button>';
+ $('edCats').innerHTML=CATS.map(c=>`<button type="button" data-k="${c.k}" style="--c:${c.c}"><i class="sw" style="background:${c.c}"></i><span>${esc(c.n)}</span></button>`).join('');
+ $('catEd').innerHTML=CATS.map(c=>`<label class="cr"><i class="sw" style="background:${c.c}"></i><input type="text" id="cn-${c.k}" data-k="${c.k}" maxlength="24" placeholder="${esc(c.n)}" autocomplete="off" aria-label="Name for the ${esc(c.n)} category"></label>`).join('')+'<button type="button" id="catReset" class="ghost">Back to default names</button>';
  let o1='',o2='';
  for(let m=D0;m<=D1;m+=SN){if(m<D1)o1+=`<option value="${m}">${fmt(m)}</option>`;if(m>D0)o2+=`<option value="${m}">${fmt(m)}</option>`}
  $('edS').innerHTML=o1;$('edE').innerHTML=o2;
- $('edCopy').innerHTML='<option value="">Copy to…</option><option value="*">All other weekdays</option>'+DAYS.map(d=>`<option value="${d[0]}">${d[2]}</option>`).join('');
- $('edFreq').innerHTML='<button type="button" data-f="">Not a meeting</button>'+FQ.map(f=>`<button type="button" data-f="${f.k}">${f.n}</button>`).join('');
+ $('edCopy').innerHTML='<option value="">Copy to…</option><optgroup label="This week"><option value="d:*">All other weekdays</option>'+DAYS.map(d=>`<option value="d:${d[0]}">${d[2]}</option>`).join('')+'</optgroup><optgroup label="Same day in"><option value="w:*">All other weeks</option>'+WN.map((n,w)=>`<option value="w:${w}">${n}</option>`).join('')+'</optgroup>';
 }
 
 function renderNav(){
  for(const b of $('views').children)b.setAttribute('aria-pressed',String(b.dataset.v===view));
  document.documentElement.dataset.view=view;
- const dv=view==='day',mv=view==='month',tm0=thisMon();
- tabs.hidden=!dv;$('nav').hidden=dv;
+ const dv=view==='day',mv=view==='month';
+ tabs.hidden=!dv;$('nav').hidden=mv;
+ for(const b of $('wsel').children)b.setAttribute('aria-pressed',String(+b.dataset.w===cw));
  lane.hidden=!dv;wl.hidden=view!=='week';$('wkh').hidden=view!=='week';$('tl').hidden=mv;$('mon').hidden=!mv;
  $('add').hidden=mv;
- $('resetDay').textContent=`Reset ${DN[cur]} to typical`;
- if(dv)return;
- const m0=cycStart(wk0);
- $('prev').setAttribute('aria-label',mv?'Previous 4 weeks':'Previous week');
- $('next').setAttribute('aria-label',mv?'Next 4 weeks':'Next week');
- $('today').textContent=mv?'This month':'This week';
- $('today').disabled=mv?same(m0,cycStart(tm0)):same(wk0,tm0);
- $('range').innerHTML=mv?`${rangeTxt(m0,25)}<small>WK${isoWk(m0)}–${isoWk(addDays(m0,21))}</small>`:`${rangeTxt(wk0,4)}<small>WK${isoWk(wk0)} · W${cwOf(wk0)+1}</small>`;
- $('cwSel').value=String(cwOf(tm0))}
+ $('resetWeek').hidden=mv;$('resetWeek').textContent=`Reset ${WN[cw]} to the built-in plan`}
 function renderTabs(){
  const tk=todayKey();
  for(const[k]of DAYS){
-  const b=$('tab-'+k),l=days[k],st=stats(l);
+  const b=$('tab-'+k),l=weeks[cw][k],st=stats(l);
   b.setAttribute('aria-selected',String(k===cur));
   b.classList.toggle('today',k===tk);
   b.querySelector('.dot').hidden=!overlaps(l).length;
   b.querySelector('.mini').innerHTML=CATS.map(c=>st.cat[c.k]?`<i style="flex:${st.cat[c.k]};background:${c.c}"></i>`:'').join('')+(st.un?`<i class="un" style="flex:${st.un}"></i>`:'');
-  b.title=`${DN[k]}: ${dur(st.pl)} planned, ${dur(st.un)} unplanned`}
+  b.title=`${WN[cw]} ${DN[k]}: ${dur(st.pl)} planned, ${dur(st.un)} unplanned`}
 }
-/* draw the blocks l of day d into lane ln; w = cycle week shown (null = typical day) */
-function drawLane(ln,d,l,w,seen){
+/* draw the blocks l of day d (in the shown week) into lane ln */
+function drawLane(ln,d,l,seen){
  const dx=drag&&drag.moved&&drag.td!==drag.d?drag.id:null;
- const lay=dx?l.filter(b=>b.id!==dx):l,pos=layout(lay),ov=new Set();
+ const lay=dx?l.filter(b=>b.id!==dx):l,pos=layout(lay),ov=new Set(),wv=view==='week';
  for(const o of overlaps(lay)){ov.add(o.a.id);ov.add(o.b.id)}
  for(const b of l){
   let el=els.get(b.id);
@@ -435,89 +423,69 @@ function drawLane(ln,d,l,w,seen){
   if(b.id===dx){
    const L=wl.children;el.style.left='2px';el.style.width='calc(100% - 4px)';
    el.style.transform=`translateX(${L[DI[drag.td]].offsetLeft-L[DI[drag.d]].offsetLeft}px)`;
-   o=occ(days[drag.td],w).some(x=>x.s<b.e&&b.s<x.e)}
+   o=weeks[cw][drag.td].some(x=>x.s<b.e&&b.s<x.e)}
   else{const p=pos[b.id];el.style.left=`calc(${p.col/p.n*100}% + 2px)`;el.style.width=`calc(${100/p.n}% - 4px)`;el.style.transform=''}
   el.style.setProperty('--c',b.col||CM[b.c].c);
   el.classList.toggle('sm',h<44);el.classList.toggle('ov',o);el.classList.toggle('sel',b.id===sel);
   el.querySelector('.bt').textContent=b.t||'Untitled';
-  el.querySelector('.bm').textContent=`${fmt(b.s)}–${fmt(b.e)} · ${dur(b.e-b.s)}${FM[b.f]?' · '+FM[b.f].n:''}`;
-  el.title=w==null?'':`${b.t||'Untitled'} · ${fmt(b.s)}–${fmt(b.e)}`;
-  el.setAttribute('aria-label',`${w==null?'':DN[d]+', '}${b.t||'Untitled'}, ${cn(b.c)}, ${fmt(b.s)} to ${fmt(b.e)}${FM[b.f]?', '+FM[b.f].n+' meeting':''}${o?', overlaps another block':''}`)}
+  el.querySelector('.bm').textContent=`${fmt(b.s)}–${fmt(b.e)} · ${dur(b.e-b.s)}`;
+  el.title=wv?`${b.t||'Untitled'} · ${fmt(b.s)}–${fmt(b.e)}`:'';
+  el.setAttribute('aria-label',`${WN[cw]} ${DN[d]}, ${b.t||'Untitled'}, ${cn(b.c)}, ${fmt(b.s)} to ${fmt(b.e)}${o?', overlaps another block':''}`)}
  ln.querySelector('.gaps').innerHTML=gaps(lay).map(([s,e])=>`<div class="gap" style="top:${(s-D0)*PPM}px;height:${(e-s)*PPM}px">${e-s>=30?'Unplanned '+dur(e-s):''}</div>`).join('');
 }
 function renderTL(){
  const seen=new Set();
- if(view==='day'){lane.dataset.d=cur;drawLane(lane,cur,days[cur],null,seen)}
- else if(view==='week'){const w=cwOf(wk0);for(const ln of wl.children){const d=ln.dataset.d;drawLane(ln,d,occ(days[d],w),w,seen)}}
+ if(view==='day'){lane.dataset.d=cur;drawLane(lane,cur,weeks[cw][cur],seen)}
+ else if(view==='week')for(const ln of wl.children)drawLane(ln,ln.dataset.d,weeks[cw][ln.dataset.d],seen);
  for(const[id,el]of els)if(!seen.has(id)&&!(drag&&drag.el===el)){el.remove();els.delete(id)}
 }
-function renderWkHead(){
- const t=ymd(new Date());
- [...$('wkh').children].forEach((x,i)=>{const dt=addDays(wk0,i);x.innerHTML=`<span>${DAYS[i][1]}</span> <span>${dt.getDate()} ${MON[dt.getMonth()]}</span>`;x.classList.toggle('td',ymd(dt)===t)})}
+function renderWkHead(){const tk=todayKey();for(const x of $('wkh').children)x.classList.toggle('td',x.dataset.d===tk)}
 function renderNow(){
  const d=new Date(),m=d.getHours()*60+d.getMinutes(),inR=m>=D0&&m<=D1,tk=todayKey();
  const on=view==='day'&&cur===tk&&inR;
  nowEl.hidden=!on;if(on)nowEl.style.top=(m-D0)*PPM+'px';
- const wkOn=view==='week'&&same(wk0,monOf(d))&&DI[tk]!=null&&inR;
- for(const ln of wl.children){const n=ln.querySelector('.nowl'),show=wkOn&&ln.dataset.d===tk;n.hidden=!show;if(show)n.style.top=(m-D0)*PPM+'px'}}
-/* month = the 4-week cycle (W1-W4) that holds the shown week; meetings only */
+ for(const ln of wl.children){const n=ln.querySelector('.nowl'),show=view==='week'&&inR&&ln.dataset.d===tk;n.hidden=!show;if(show)n.style.top=(m-D0)*PPM+'px'}}
+/* month = W1-W4 side by side: every block of each week, by day */
 function renderMonth(){
- const m0=cycStart(wk0),tm0=thisMon(),t=ymd(new Date());
- let h='<div class="mg"><div class="mh">Week</div>'+DAYS.map(d=>`<div class="mh">${d[1]}</div>`).join(''),any=false;
- for(let w=0;w<4;w++){
-  const mon=addDays(m0,7*w),tw=same(mon,tm0);let wm=0,cells='';
-  DAYS.forEach(([d,,n],i)=>{
-   const dt=addDays(mon,i),ms=days[d].filter(b=>FM[b.f]&&occurs(b,w)).sort((a,b)=>a.s-b.s),dl=`${dt.getDate()} ${MON[dt.getMonth()]}`;
-   if(ms.length)any=true;
-   for(const b of ms)wm+=b.e-b.s;
-   cells+=`<div class="mc${tw?' tw':''}${ymd(dt)===t?' today':''}"><div class="md">${dl}</div>${ms.map(b=>`<button type="button" class="chip${b.id===sel?' sel':''}" data-d="${d}" data-id="${esc(b.id)}" style="--c:${b.col||CM[b.c].c}" title="${esc(`${b.t||'Untitled'} · ${fmt(b.s)}–${fmt(b.e)}`)}" aria-label="${esc(`${n} ${dl}: ${b.t||'Untitled'}, ${fmt(b.s)} to ${fmt(b.e)}`)}"><span>${fmt(b.s)}</span>${esc(b.t||'Untitled')}</button>`).join('')}</div>`});
-  h+=`<button type="button" class="mw${tw?' tw':''}" data-mon="${ymd(mon)}" title="Meetings ${dur(wm)}. Open this week"><b>W${w+1}</b><span>WK${isoWk(mon)}</span><span>${wm?dur(wm):'–'}</span></button>`+cells}
- $('mon').innerHTML=h+'</div>'+(any?'':'<p class="none mempty">No meetings marked yet. Open a meeting block in Day or Week view and choose how often it happens.</p>');
+ let h='<div class="mg"><div class="mh">Week</div>'+DAYS.map(d=>`<div class="mh">${d[1]}</div>`).join('');
+ weeks.forEach((wk,w)=>{
+  let wm=0,cells='';
+  for(const[d,,n]of DAYS){
+   const l=[...wk[d]].sort((a,b)=>a.s-b.s),ov=new Set(),st=stats(l);
+   for(const o of overlaps(l)){ov.add(o.a.id);ov.add(o.b.id)}
+   wm+=st.pl;
+   cells+=`<div class="mc"><div class="md">${st.pl?dur(st.pl):''}</div>${l.map(b=>`<button type="button" class="chip${b.id===sel?' sel':''}${ov.has(b.id)?' ov':''}" data-w="${w}" data-d="${d}" data-id="${esc(b.id)}" style="--c:${b.col||CM[b.c].c}" title="${esc(`${b.t||'Untitled'} · ${fmt(b.s)}–${fmt(b.e)} · ${cn(b.c)}`)}" aria-label="${esc(`${WN[w]} ${n}: ${b.t||'Untitled'}, ${fmt(b.s)} to ${fmt(b.e)}${ov.has(b.id)?', overlaps another block':''}`)}"><span>${fmt(b.s)}</span> ${esc(b.t||'Untitled')}</button>`).join('')}</div>`}
+  h+=`<button type="button" class="mw" data-w="${w}" title="Open ${WN[w]} in Week view"><b>${WN[w]}</b><span>${wm?dur(wm):'–'}</span></button>`+cells});
+ $('mon').innerHTML=h+'</div>';
 }
-function renderMeetings(){
- const G=new Map();
- for(const[d]of DAYS)for(const b of days[d]){
-  const f=FM[b.f];if(!f)continue;
-  const k=b.f+'|'+wOf(b)+'|'+norm(b.t);let g=G.get(k);
-  if(!g){g={t:(b.t||'Untitled').trim(),f:b.f,wt:wTxt(b),ds:new Set(),mo:0};G.set(k,g)}
-  g.ds.add(d);g.mo+=(b.e-b.s)*f.m}
- const gs=[...G.values()].sort((a,b)=>b.mo-a.mo);
- if(!gs.length){$('mtg').innerHTML='<p class="none">None marked yet. Open a meeting block and pick how often it happens.</p>';return}
+function renderMeetings(gs){
+ gs=[...gs].sort((a,b)=>b.mo-a.mo);
+ if(!gs.length){$('mtg').innerHTML='<p class="none">No blocks yet.</p>';return}
  let tn=0,tw=0,tmo=0;
  const rows=FQ.map(f=>{
-  const s=gs.filter(g=>g.f===f.k),mo=s.reduce((a,g)=>a+g.mo,0),w=Math.round(mo/4);tn+=s.length;tw+=w;tmo+=mo;
+  const s=gs.filter(g=>g.k===f.k);if(!s.length&&f.k==='other')return'';
+  const mo=s.reduce((a,g)=>a+g.mo,0),w=Math.round(mo/NW);tn+=s.length;tw+=w;tmo+=mo;
   return`<tr><td>${f.n}</td><td>${s.length||'–'}</td><td>${s.length?dur(w):'–'}</td><td>${s.length?dur(mo):'–'}</td></tr>`}).join('');
- const dl=g=>g.ds.size===DAYS.length?'Mon–Fri':DAYS.filter(([d])=>g.ds.has(d)).map(d=>d[1]).join(', ');
- let wk='';
- if(view==='week'){const w=cwOf(wk0);let m=0;for(const[d]of DAYS)for(const b of days[d])if(FM[b.f]&&occurs(b,w))m+=b.e-b.s;wk=`<p class="mo">WK${isoWk(wk0)} (W${w+1}): <b>${dur(m)}</b> of meetings</p>`}
- $('mtg').innerHTML=`<table class="mt"><thead><tr><th>Frequency</th><th>Meetings</th><th>Per week</th><th>Per month</th></tr></thead><tbody>${rows}</tbody><tfoot><tr><td>Total</td><td>${tn}</td><td>${dur(tw)}</td><td>${dur(tmo)}</td></tr></tfoot></table><p class="mo">Month = 4 weeks (W1–W4)</p>${wk}<details class="mx"${mOpen?' open':''}><summary>Each meeting</summary><ul class="ml">${gs.map(g=>`<li><span>${esc(g.t)}<small>${FM[g.f].n}${g.wt?' '+g.wt:''} · ${dl(g)}</small></span><span>${dur(g.mo/4)} / wk</span></li>`).join('')}</ul></details>`;
+ $('mtg').innerHTML=`<table class="mt"><thead><tr><th>Frequency</th><th>Meetings</th><th>Per week</th><th>Per month</th></tr></thead><tbody>${rows}</tbody><tfoot><tr><td>Total</td><td>${tn}</td><td>${dur(tw)}</td><td>${dur(tmo)}</td></tr></tfoot></table><p class="mo">Worked out from W1–W4. Per week = per month ÷ 4.</p><details class="mx"${mOpen?' open':''}><summary>Each meeting</summary><ul class="ml">${gs.map(g=>`<li><span>${esc(g.t)}<small>${fqTxt(g)} · ${dayTxt(g)} · ${wkTxt(g)}</small></span><span>${dur(g.mo)} / month</span></li>`).join('')}</ul></details>`;
 }
-/* what the summary covers: the typical day, the shown week, or the 4 weeks */
+/* what the summary covers: one day of the shown week, the shown week, or W1-W4 */
 function scope(){
- if(view==='day')return{label:`${DN[cur]} · typical day`,parts:[{d:cur,l:days[cur]}]};
- if(view==='week'){const w=cwOf(wk0);return{label:`WK${isoWk(wk0)} · ${rangeTxt(wk0,4)}`,parts:DAYS.map(([d])=>({d,l:occ(days[d],w)}))}}
- const m0=cycStart(wk0),parts=[];
- for(let w=0;w<4;w++)for(const[d]of DAYS)parts.push({d,w,l:occ(days[d],w)});
- return{label:`4 weeks · ${rangeTxt(m0,25)}`,parts}}
+ if(view==='day')return{label:`${WN[cw]} · ${DN[cur]}`,parts:[{w:cw,d:cur,l:weeks[cw][cur]}]};
+ if(view==='week')return{label:`${WN[cw]} · Monday to Friday`,parts:DAYS.map(([d])=>({w:cw,d,l:weeks[cw][d]}))};
+ const parts=[];weeks.forEach((wk,w)=>{for(const[d]of DAYS)parts.push({w,d,l:wk[d]})});
+ return{label:'W1–W4 · the whole month',parts}}
 function renderSide(){
- const b=sel&&find(sel);
+ const b=sel&&find(sel),M=meetings();
  $('ed').hidden=!b;
  if(b){
   const n=$('edName');if(document.activeElement!==n)n.value=b.t;
-  $('edMeta').textContent=`${DAYS[DI[cur]][1]} · ${fmt(b.s)}–${fmt(b.e)} · ${dur(b.e-b.s)}`;
+  $('edMeta').textContent=`${WN[cw]} · ${DAYS[DI[cur]][1]} · ${fmt(b.s)}–${fmt(b.e)} · ${dur(b.e-b.s)}`;
+  const g=M.find(x=>norm(x.t)===norm(b.t));
+  $('edOcc').textContent=g?`${fqTxt(g)} · ${dayTxt(g)} · ${wkTxt(g)}`:'';
   for(const x of $('edCats').children){x.setAttribute('aria-pressed',String(x.dataset.k===b.c));x.querySelector('span').textContent=cn(x.dataset.k)}
-  for(const x of $('edFreq').children)x.setAttribute('aria-pressed',String(x.dataset.f===(FM[b.f]?b.f:'')));
-  const key=norm(b.t),on=new Set();let cnt=0;
-  if(key)for(const[d]of DAYS)for(const o of days[d])if(norm(o.t)===key){cnt++;on.add(d)}
-  const miss=b.f==='daily'?DAYS.filter(([d])=>d!==cur&&!on.has(d)).map(d=>d[1]):[];
-  $('edFreqHint').textContent=[cnt>1?`Applies to all ${cnt} "${b.t.trim()}" blocks.`:'',miss.length?`Not on ${miss.join(', ')} yet: Copy to… → All other weekdays.`:''].filter(Boolean).join(' ');
-  const wr=$('edWkRow'),wf=b.f==='biweekly'||b.f==='monthly';wr.hidden=!wf;
-  if(wf){
-   if(wr.dataset.f!==b.f){$('edWk').innerHTML=(b.f==='biweekly'?[[0,'W1 & W3'],[1,'W2 & W4']]:[[0,'W1'],[1,'W2'],[2,'W3'],[3,'W4']]).map(([v,t])=>`<button type="button" data-w="${v}">${t}</button>`).join('');wr.dataset.f=b.f}
-   $('edWkLb').textContent=b.f==='biweekly'?'Which weeks of the 4-week cycle':'Which week of the 4-week cycle';
-   for(const x of $('edWk').children)x.setAttribute('aria-pressed',String(+x.dataset.w===wOf(b)))}
   $('edCol').value=b.col||CM[b.c].c;$('edColReset').hidden=!b.col;
-  $('edS').value=String(b.s);$('edE').value=String(b.e)}
+  $('edS').value=String(b.s);$('edE').value=String(b.e);
+  for(const o of $('edCopy').querySelectorAll('option'))o.disabled=o.value==='d:'+cur||o.value==='w:'+cw}
  const sc=scope(),P=sc.parts;
  $('scope').textContent=sc.label;
  const cat={};for(const c of CATS)cat[c.k]=0;let pl=0;
@@ -526,30 +494,28 @@ function renderSide(){
  $('kPl').textContent=dur(pl);$('kUn').textContent=dur(un);$('kTot').textContent=dur(tot);
  const row=(n,m,c)=>`<div class="br"><span class="bn"><i class="sw${c?'':' un'}"${c?` style="background:${c}"`:''}></i>${n}</span><span class="bk"><i class="${c?'':'un'}" style="width:${(m/tot*100).toFixed(2)}%${c?';background:'+c:''}"></i></span><span class="bv">${m?dur(m):'–'}</span></div>`;
  $('bars').innerHTML=CATS.map(c=>row(esc(cn(c.k)),cat[c.k],c.c)).join('')+row('Unplanned',un,null);
- const om=new Map();
- for(const p of P)for(const o of overlaps(p.l)){const k=p.d+'|'+o.a.id+'|'+o.b.id;let x=om.get(k);if(!x){x={...o,d:p.d,ws:[]};om.set(k,x)}if(p.w!=null)x.ws.push(p.w)}
- const ov=[...om.values()],many=view!=='day';
- $('ovl').innerHTML=ov.length?ov.map(o=>`<li><button type="button" class="lk" data-d="${o.d}" data-id="${esc(o.a.id)}">${many?DN[o.d].slice(0,3)+' · ':''}${esc(o.a.t||'Untitled')} &amp; ${esc(o.b.t||'Untitled')}${o.ws.length&&o.ws.length<4?`<small>${o.ws.map(w=>'W'+(w+1)).join(', ')} only</small>`:''}</button><span>${fmt(o.s)}–${fmt(o.e)}</span></li>`).join(''):'<li class="none">None</li>';
- renderMeetings();
+ const ov=[];for(const p of P)for(const o of overlaps(p.l))ov.push({...o,w:p.w,d:p.d});
+ $('ovl').innerHTML=ov.length?ov.map(o=>`<li><button type="button" class="lk" data-w="${o.w}" data-d="${o.d}" data-id="${esc(o.a.id)}">${view==='month'?WN[o.w]+' ':''}${view!=='day'?DN[o.d].slice(0,3)+' · ':''}${esc(o.a.t||'Untitled')} &amp; ${esc(o.b.t||'Untitled')}</button><span>${fmt(o.s)}–${fmt(o.e)}</span></li>`).join(''):'<li class="none">None</li>';
+ renderMeetings(M);
  $('watS').hidden=view!=='day';
  if(view==='day')$('wat').innerHTML=WATER.map(w=>{const at=list().filter(x=>x.s<=w&&w<x.e).map(x=>esc(x.t||'Untitled'));return`<li><span class="wt">${DROP}${fmt(w)}</span><span>${at.length?at.join(' &amp; '):'Unplanned'}</span></li>`}).join('');
 }
 function renderNote(){
- $('note').textContent='The typical week is a sample: edit it, or bring your own plan in with More > Import. '+(storeOK?'Changes save in this browser.':'This browser cannot save here; use More > Export to keep your changes.')}
+ $('note').textContent='Built-in plan: your four week files as W1–W4. '+(storeOK?'Changes save in this browser.':'This browser cannot save here; use More > Export to keep your changes.')}
 function renderCats(){
  const b=$('catBtn');b.textContent=catMode?'Done':'Rename';b.setAttribute('aria-expanded',String(catMode));
  $('catEd').hidden=!catMode;$('bars').hidden=catMode;
  for(const c of CATS){const i=$('cn-'+c.k);if(document.activeElement!==i)i.value=names[c.k]}}
 function applyNames(){for(const x of $('edCats').children)x.querySelector('span').textContent=cn(x.dataset.k);renderTL()}
 function btns(){$('undo').disabled=!hist.length;$('redo').disabled=!fut.length}
-function render(){renderNav();renderTabs();renderTL();if(view==='week')renderWkHead();if(view==='month')renderMonth();renderSide();renderCats();renderNow();btns()}
+function render(){renderNav();if(view==='day')renderTabs();renderTL();if(view==='week')renderWkHead();if(view==='month')renderMonth();renderSide();renderCats();renderNow();btns()}
 function setView(v){
  if(v!==view){
   if(view!=='month'&&tlw.scrollHeight>tlw.clientHeight)tlTop=tlw.scrollTop;
-  view=v;
-  try{localStorage.setItem(UIKEY,JSON.stringify({view:v}))}catch(_){}}
+  view=v;saveUI()}
  render();
  if(view==='month')tlw.scrollTop=0;else if(tlTop!=null)tlw.scrollTop=tlTop}
+function setWeek(w){if(w===cw)return;cw=w;sel=null;saveUI();render()}
 
 function toast(msg,undoable){
  const t=$('toast');t.textContent='';
@@ -559,7 +525,7 @@ function toast(msg,undoable){
 function scrollToSel(){const el=sel&&els.get(sel);if(el)el.scrollIntoView({block:'nearest'})}
 function freeSlot(){
  const g=gaps(list());
- for(const[s,e]of g){const a=Math.max(s,420);if(e-a>=60)return a}
+ for(const[s,e]of g){const a=Math.max(s,480);if(e-a>=60)return a}
  const f=g.find(([s,e])=>e-s>=SN);return f?f[0]:720}
 function addBlock(at){
  const s=clamp(at??freeSlot(),D0,D1-SN),e=Math.min(s+60,D1);
@@ -572,13 +538,13 @@ function dup(){
  scrollToSel();toast('Duplicated',true)}
 function del(){
  const b=find(sel);if(!b)return;
- act(()=>{days[cur]=list().filter(x=>x.id!==b.id);sel=null});
- toast(`Deleted "${b.t||'Untitled'}"`,true)}
+ act(()=>{weeks[cw][cur]=list().filter(x=>x.id!==b.id);sel=null});
+ toast(`Deleted "${b.t||'Untitled'}" from ${WN[cw]} ${DN[cur].slice(0,3)}`,true)}
 
 /* drag to move (in Week view also to another day), drag the bottom edge to resize */
 let asRAF=0,lastX=0,lastY=0;
 function moveTo(cx,cy){
- const b=days[drag.d].find(x=>x.id===drag.id);if(!b)return;
+ const b=weeks[cw][drag.d].find(x=>x.id===drag.id);if(!b)return;
  const dm=snap((cy-drag.ln.getBoundingClientRect().top-drag.y0)/PPM);
  let s=b.s,e=b.e,td=drag.td;
  if(drag.size)e=clamp(drag.e+dm,drag.s+SN,D1);
@@ -596,7 +562,7 @@ const tl=$('tl');
 tl.addEventListener('pointerdown',e=>{
  if(drag)return;
  const el=e.target.closest('.blk');if(!el||e.button!==0)return;
- const ln=el.closest('.lane'),d=ln&&ln.dataset.d,id=el.dataset.id,b=d&&days[d]&&days[d].find(x=>x.id===id);if(!b)return;
+ const ln=el.closest('.lane'),d=ln&&ln.dataset.d,id=el.dataset.id,b=d&&weeks[cw][d]&&weeks[cw][d].find(x=>x.id===id);if(!b)return;
  if(e.pointerType!=='mouse'&&sel!==id)return;
  cur=d;
  drag={id,el,ln,d,td:d,size:!!e.target.closest('.grip'),cx:e.clientX,cy:e.clientY,y0:e.clientY-ln.getBoundingClientRect().top,s:b.s,e:b.e,moved:false,before:snapStr(),pid:e.pointerId};
@@ -614,8 +580,8 @@ function endDrag(e){
  const d=drag;drag=null;d.el.classList.remove('drag');d.el.style.transform='';
  if(!d.moved)return;
  noClickUntil=performance.now()+400;
- const moved=d.td!==d.d;
- if(moved){const b=days[d.d].find(x=>x.id===d.id);if(b){days[d.d]=days[d.d].filter(x=>x.id!==d.id);days[d.td].push(b);cur=d.td;sel=b.id}}
+ const moved=d.td!==d.d,W=weeks[cw];
+ if(moved){const b=W[d.d].find(x=>x.id===d.id);if(b){W[d.d]=W[d.d].filter(x=>x.id!==d.id);W[d.td].push(b);cur=d.td;sel=b.id}}
  pushHist(d.before);render();
  if(moved)toast(`Moved to ${DN[d.td]}`,true)}
 tl.addEventListener('pointerup',endDrag);
@@ -633,21 +599,10 @@ tl.addEventListener('dblclick',e=>{
 
 /* editor */
 const nm=$('edName');let nameBefore=null;
-nm.addEventListener('focus',()=>{nameBefore=snapStr()});
-nm.addEventListener('input',()=>{const b=find(sel);if(!b)return;b.t=nm.value.slice(0,80);renderTL();if(view==='month')renderMonth();renderSide();save()});
-nm.addEventListener('change',()=>{if(nameBefore!==null)pushHist(nameBefore);nameBefore=snapStr();render()});
+nm.addEventListener('input',()=>{const b=find(sel);if(!b)return;if(nameBefore===null)nameBefore=snapStr();b.t=nm.value.slice(0,80);renderTL();if(view==='month')renderMonth();renderSide();save()});
+nm.addEventListener('change',()=>{if(nameBefore!==null)pushHist(nameBefore);nameBefore=null;render()});
 nm.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key==='Escape')nm.blur()});
 $('edCats').addEventListener('click',e=>{const x=e.target.closest('[data-k]');if(!x)return;act(()=>{const b=find(sel);if(b){b.c=x.dataset.k;delete b.col}})});
-$('edFreq').addEventListener('click',e=>{
- const x=e.target.closest('[data-f]'),b=find(sel);if(!x||!b)return;
- const f=x.dataset.f,key=norm(b.t);let n=0;
- act(()=>{for(const[d]of DAYS)for(const o of days[d])if(o.id===b.id||(key&&norm(o.t)===key)){if(f)o.f=f;else delete o.f;if(!(o.f==='monthly'||(o.f==='biweekly'&&o.w===1)))delete o.w;n++}});
- if(n>1)toast(`${f?FM[f].n:'Not a meeting'}: set on ${n} "${b.t.trim()}" blocks`,true)});
-$('edWk').addEventListener('click',e=>{
- const x=e.target.closest('[data-w]'),b=find(sel);if(!x||!b||!(b.f==='biweekly'||b.f==='monthly'))return;
- const w=+x.dataset.w,f=b.f,key=norm(b.t);let n=0;
- act(()=>{for(const[d]of DAYS)for(const o of days[d])if(o.id===b.id||(key&&o.f===f&&norm(o.t)===key)){if(w)o.w=w;else delete o.w;n++}});
- toast(`${b.t.trim()||'Meeting'}: ${f==='biweekly'?(w?'W2 & W4':'W1 & W3'):'W'+(w+1)}${n>1?` (${n} blocks)`:''}`,true)});
 $('mtg').addEventListener('toggle',e=>{if(e.target.classList.contains('mx'))mOpen=e.target.open},true);
 const col=$('edCol');let colBefore=null;
 col.addEventListener('input',()=>{const b=find(sel);if(!b)return;if(colBefore===null)colBefore=snapStr();b.col=col.value.toLowerCase();renderTL();if(view==='month')renderMonth();save()});
@@ -659,50 +614,57 @@ $('edDup').onclick=dup;
 $('edDel').onclick=del;
 $('edClose').onclick=()=>{sel=null;render()};
 $('edCopy').onchange=e=>{
- const d=e.target.value;e.target.value='';const b=find(sel);if(!d||!b)return;
- const key=norm(b.t),to=d==='*'?DAYS.map(x=>x[0]).filter(x=>x!==cur&&!(key&&days[x].some(o=>norm(o.t)===key))):[d];
- if(!to.length){toast('Every weekday already has it');return}
- act(()=>{for(const t of to)days[t].push({...b,id:nid()})});
- toast(`Copied to ${to.map(x=>DN[x].slice(0,3)).join(', ')}`,true)};
+ const v=e.target.value;e.target.value='';const b=find(sel);if(!v||!b)return;
+ const[kind,x]=v.split(':'),key=norm(b.t);let to;
+ if(kind==='d')to=(x==='*'?DAYS.map(d=>d[0]).filter(d=>d!==cur&&!(key&&weeks[cw][d].some(o=>norm(o.t)===key))):[x]).map(d=>[cw,d]);
+ else to=(x==='*'?[0,1,2,3].filter(w=>w!==cw&&!(key&&weeks[w][cur].some(o=>norm(o.t)===key))):[+x]).map(w=>[w,cur]);
+ if(!to.length){toast(kind==='d'?'Every weekday already has it':'Every week already has it on this day');return}
+ act(()=>{for(const[w,d]of to)weeks[w][d].push({...b,id:nid()})});
+ toast(`Copied to ${to.map(([w,d])=>kind==='d'?DN[d].slice(0,3):WN[w]+' '+DN[d].slice(0,3)).join(', ')}`,true)};
 
 /* toolbar, views, weeks, tabs, summary */
 $('undo').onclick=undo;
 $('redo').onclick=redo;
 $('add').onclick=()=>addBlock();
 $('views').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b)setView(b.dataset.v)});
-$('prev').onclick=()=>{wk0=addDays(wk0,view==='month'?-28:-7);render()};
-$('next').onclick=()=>{wk0=addDays(wk0,view==='month'?28:7);render()};
-$('today').onclick=()=>{wk0=thisMon();render()};
-$('cwSel').onchange=e=>{const v=+e.target.value,c0=cwOf(thisMon());if(v===c0)return;act(()=>{cyc=mod4(cyc+v-c0)});toast(`This week is now W${v+1}`,true)};
+$('wsel').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(b)setWeek(+b.dataset.w)});
 $('wkh').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;cur=b.dataset.d;sel=null;setView('day')});
 $('mon').addEventListener('click',e=>{
  const c=e.target.closest('.chip');
- if(c){cur=c.dataset.d;sel=c.dataset.id;render();return}
+ if(c){cw=+c.dataset.w;cur=c.dataset.d;sel=c.dataset.id;render();return}
  const w=e.target.closest('.mw');
- if(w){const[y,m,d]=w.dataset.mon.split('-').map(Number);wk0=new Date(y,m-1,d);setView('week')}});
+ if(w){cw=+w.dataset.w;sel=null;setView('week')}});
 tabs.addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;cur=b.dataset.d;sel=null;render()});
 /* rename categories */
 const ce=$('catEd');
 $('catBtn').onclick=()=>{catMode=!catMode;render()};
-ce.addEventListener('focusin',e=>{if(e.target.dataset.k)catBefore=snapStr()});
-ce.addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;names[k]=e.target.value.slice(0,24);applyNames();save()});
+ce.addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;if(catBefore===null)catBefore=snapStr();names[k]=e.target.value.slice(0,24);applyNames();save()});
 ce.addEventListener('focusout',e=>{
  const k=e.target.dataset.k;if(!k)return;
  names[k]=e.target.value.trim().slice(0,24)||CM[k].n;e.target.value=names[k];applyNames();
  if(catBefore!==null)pushHist(catBefore);catBefore=null;save();btns()});
 ce.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.k)e.target.blur()});
 ce.addEventListener('click',e=>{if(e.target.id!=='catReset')return;act(()=>{names=cleanNames(null)});toast('Category names back to default',true)});
-$('ovl').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(!b)return;cur=b.dataset.d;sel=b.dataset.id;render();scrollToSel()});
-$('resetDay').onclick=()=>{menu.open=false;act(()=>{days[cur]=tplDay(cur);sel=null});toast(`${DN[cur]} reset to typical`,true)};
-$('resetWeek').onclick=()=>{menu.open=false;act(()=>{days=tplWeek();sel=null});toast('Week reset to typical',true)};
+$('ovl').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(!b)return;cw=+b.dataset.w;cur=b.dataset.d;sel=b.dataset.id;render();scrollToSel()});
+$('resetWeek').onclick=()=>{menu.open=false;const w=cw;act(()=>{weeks[w]=tplWeek(w);sel=null});toast(`${WN[w]} reset to the built-in plan`,true)};
+$('resetAll').onclick=()=>{menu.open=false;act(()=>{weeks=tplAll();sel=null});toast('All 4 weeks reset to the built-in plan',true)};
 $('exp').onclick=()=>{
  menu.open=false;
- const o={v:1,days,names};if(cyc)o.cyc=cyc;
- const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(o,null,1)],{type:'application/json'}));
- a.download='time-blocks.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({v:2,weeks,names},null,1)],{type:'application/json'}));
+ a.download='time-blocks W1-W4.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+/* import: a W1-W4 export, or one-week files; a week file goes to the W in its name (e.g. "WK2"), else to the open week */
 $('imp').onchange=async e=>{
- menu.open=false;const f=e.target.files[0];e.target.value='';if(!f)return;
- try{const j=JSON.parse(await f.text()),d=clean(j&&j.days?j.days:j);if(!d)throw new Error('bad');act(()=>{days=d;if(j&&j.names)names=cleanNames(j.names);if(j&&Number.isInteger(j.cyc))cyc=mod4(j.cyc);sel=null});toast('Week imported',true)}
+ menu.open=false;const fs=[...e.target.files];e.target.value='';if(!fs.length)return;
+ try{
+  const P=[];for(const f of fs)P.push({n:f.name,j:JSON.parse(await f.text())});
+  const all=P.find(p=>p.j&&Array.isArray(p.j.weeks));
+  if(all){const c=cleanWeeks(all.j.weeks);if(!c)throw 0;act(()=>{weeks=c;if(all.j.names)names=cleanNames(all.j.names);sel=null});toast('Imported W1–W4',true);return}
+  const it=P.map(p=>{const wk=cleanWeek(p.j&&p.j.days?p.j.days:p.j,new Set());if(!wk)throw 0;const m=/(?:^|[^a-z])w(?:k|eek)?\s*0?([1-4])(?!\d)/i.exec(p.n);return{wk,w:m?+m[1]-1:null,names:p.j&&p.j.names}});
+  if(it.length===1&&it[0].w==null)it[0].w=cw;
+  else{const used=new Set(it.filter(x=>x.w!=null).map(x=>x.w));for(const x of it)if(x.w==null){let k=0;while(used.has(k))k++;if(k>=NW)throw 0;x.w=k;used.add(k)}}
+  const nn=it.filter(x=>x.names).pop();
+  act(()=>{for(const x of it)weeks[x.w]=x.wk;reid();if(nn)names=cleanNames(nn.names);sel=null});
+  toast(`Imported into ${[...new Set(it.map(x=>x.w))].sort().map(w=>WN[w]).join(', ')}`,true)}
  catch(_){toast('That file is not a planner export')}};
 document.addEventListener('click',e=>{if(menu.open&&!menu.contains(e.target))menu.open=false});
 addEventListener('keydown',e=>{
@@ -730,7 +692,7 @@ buildStatic();
 renderNote();
 render();
 setInterval(renderNow,60000);
-requestAnimationFrame(()=>{const d=new Date(),m=d.getHours()*60+d.getMinutes(),t=DN[todayKey()]&&m>D0+60&&m<D1?m-60:420,top=(t-D0)*PPM;tlTop=top;if(view!=='month')tlw.scrollTop=top});
+requestAnimationFrame(()=>{const d=new Date(),m=d.getHours()*60+d.getMinutes(),t=DN[todayKey()]&&m>D0+60&&m<D1?m-60:480,top=(t-D0)*PPM;tlTop=top;if(view!=='month')tlw.scrollTop=top});
 }
 </script>
 </body>
