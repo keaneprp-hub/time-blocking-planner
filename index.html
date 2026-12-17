@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="en" data-view="week">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Time blocking planner</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121417);--panel:light-dark(#f5f6f8,#181b1f);--ink:light-dark(#17191c,#eceef1);--mut:light-dark(#5d6470,#9aa1ab);--ln:light-dark(#dfe3e8,#2c3138);--ln2:light-dark(#eef0f3,#1e2126);--red:#dc2626;--sky:#0284c7;--hh:64px}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Segoe UI",Inter,system-ui,-apple-system,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:14px 16px 10px}
+h1{margin:0;flex:1 1 auto;font-size:26px;line-height:1.05;letter-spacing:-.01em}
+h3{margin:20px 0 4px;font-size:15px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,.btn,summary{font:inherit;font-size:15px;min-height:44px;padding:0 14px;border:1px solid var(--ln);border-radius:9px;background:var(--bg);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+button:hover:not(:disabled),.btn:hover,summary:hover{border-color:var(--mut)}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
+.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.menu{position:relative}
+.menu summary{list-style:none}
+.menu summary::-webkit-details-marker{display:none}
+.menu>div{position:absolute;right:0;top:calc(100% + 6px);z-index:30;min-width:240px;display:grid;gap:2px;padding:6px;background:var(--bg);border:1px solid var(--ln);border-radius:10px;box-shadow:0 10px 28px rgb(0 0 0/.18)}
+.menu>div>*{border:0;width:100%;justify-content:flex-start}
+.seg{display:inline-grid;grid-auto-flow:column;grid-auto-columns:1fr;border:1px solid var(--ln);border-radius:10px;overflow:hidden}
+.seg button{border:0;border-radius:0;justify-content:center;min-height:42px;padding:0 16px}
+.seg [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:0 16px 12px}
+.ic{width:42px;padding:0;justify-content:center;font-size:22px;line-height:1}
+#range{margin-left:4px;font-size:16px;font-weight:600;font-variant-numeric:tabular-nums}
+#range small{margin-left:8px;font-size:14px;font-weight:400;color:var(--mut)}
+.cw{display:flex;align-items:center;gap:8px;margin-left:auto;font-size:14px;color:var(--mut)}
+.cw select{width:auto;margin:0;min-height:40px;padding:0 8px}
+.tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;padding:0 16px 12px}
+.tabs button{flex-direction:column;align-items:stretch;justify-content:center;gap:6px;padding:6px 10px;min-height:54px}
+.tabs [aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.dn{display:flex;align-items:center;justify-content:space-between;gap:4px;font-weight:600}
+.today .dn span{text-decoration:underline 2px;text-underline-offset:4px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--red);flex:none}
+.mini{display:flex;height:6px;border-radius:3px;overflow:hidden;background:var(--ln2)}
+.mini i{display:block}
+main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) clamp(270px,36vw,340px);border-top:1px solid var(--ln)}
+.tlw{overflow-y:auto;overscroll-behavior:contain}
+.tl{position:relative;margin:14px 0 30px}
+.hl{position:absolute;left:0;width:56px;transform:translateY(-50%);display:flex;align-items:center;justify-content:flex-end;gap:3px;font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums}
+.hl.w{color:var(--sky);font-weight:600}
+.lane{position:absolute;left:64px;right:12px;top:0;bottom:0;background-image:linear-gradient(var(--ln) 1px,transparent 1px),linear-gradient(var(--ln2) 1px,transparent 1px);background-size:100% var(--hh),100% calc(var(--hh) / 4)}
+.gaps{position:absolute;inset:0;pointer-events:none}
+.gap{position:absolute;left:0;right:0;padding:2px 8px;font-size:13px;color:var(--mut);background:repeating-linear-gradient(135deg,transparent 0 7px,color-mix(in srgb,var(--mut) 16%,transparent) 7px 8px)}
+.wl{position:absolute;left:58px;right:12px;border-top:2px dashed var(--sky);z-index:6;pointer-events:none}
+.now{position:absolute;left:60px;right:12px;border-top:2px solid var(--red);z-index:7;pointer-events:none}
+.now::before{content:"";position:absolute;left:-5px;top:-6px;width:10px;height:10px;border-radius:50%;background:var(--red)}
+.blk{position:absolute;padding:3px 8px;border-radius:6px;overflow:hidden;cursor:grab;user-select:none;-webkit-user-select:none;touch-action:pan-y;z-index:1;background:color-mix(in srgb,var(--c) 20%,var(--bg));border:1px solid color-mix(in srgb,var(--c) 55%,var(--bg))}
+.blk:hover{z-index:2}
+.blk.sel{z-index:4;touch-action:none;outline:2px solid var(--c);outline-offset:1px;box-shadow:0 6px 16px rgb(0 0 0/.18)}
+.blk.drag{z-index:5;cursor:grabbing;opacity:.93}
+.blk.ov{border:2px dashed var(--red);padding-right:26px}
+.bt{font-size:14px;font-weight:600;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:color-mix(in srgb,var(--c) 45%,var(--ink))}
+.bm{font-size:13px;line-height:1.25;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.blk.sm{display:flex;align-items:center;gap:8px;padding-top:0;padding-bottom:0}
+.blk.sm .bt{flex:0 0 auto;max-width:100%;font-size:13px}
+.blk.sm .bm{flex:0 100 auto}
+.grip{position:absolute;left:0;right:0;bottom:0;height:9px;cursor:ns-resize}
+.blk.sm .grip{height:5px}
+.blk:hover .grip::after,.blk.sel .grip::after{content:"";position:absolute;left:50%;bottom:2px;width:30px;height:3px;margin-left:-15px;border-radius:2px;background:var(--c)}
+.blk.sm .grip::after{bottom:1px;height:2px}
+.warn{position:absolute;top:4px;right:5px;width:16px;height:16px;color:var(--red);display:none}
+.ov .warn{display:block}
+.sm .warn{top:50%;transform:translateY(-50%);width:14px;height:14px}
+/* week view: five days side by side */
+.wkh{position:sticky;top:0;z-index:9;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:0 12px 0 64px;padding:8px 0 6px;background:var(--bg);border-bottom:1px solid var(--ln)}
+.wkh button{min-height:36px;padding:3px 2px;flex-wrap:wrap;justify-content:center;gap:0 4px;line-height:1.2;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden}
+.wkh .td{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.wlanes{position:absolute;left:64px;right:12px;top:0;bottom:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+.wlanes .lane{position:relative;left:auto;right:auto;top:auto;bottom:auto}
+.wlanes .blk{padding:2px 5px}
+.wlanes .bt{font-size:12.5px}
+.wlanes .bm{font-size:11.5px}
+.wlanes .blk.sm{gap:5px}
+.wlanes .blk.sm .bt{font-size:12px}
+.wlanes .blk.ov{padding-right:18px}
+.wlanes .warn{top:3px;right:3px;width:12px;height:12px}
+.wlanes .sm .warn{top:50%}
+.wlanes .gap{padding:2px 4px;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nowl{position:absolute;left:0;right:0;border-top:2px solid var(--red);z-index:7;pointer-events:none}
+.nowl::before{content:"";position:absolute;left:-4px;top:-5px;width:8px;height:8px;border-radius:50%;background:var(--red)}
+/* month view: the 4-week cycle W1-W4, meetings only */
+.mon{padding:12px 12px 28px;overflow-x:auto}
+.mg{display:grid;grid-template-columns:78px repeat(5,minmax(0,1fr));gap:4px;min-width:540px}
+.mh{padding:0 6px 2px;font-size:13px;font-weight:600;color:var(--mut)}
+.mw{flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:1px;min-height:0;padding:8px;border-radius:8px;background:var(--panel);font-size:13px;color:var(--mut);text-align:left;font-variant-numeric:tabular-nums}
+.mw b{font-size:17px;color:var(--ink)}
+.mw.tw{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.mw.tw b{color:var(--bg)}
+.mc{min-height:110px;padding:6px;border:1px solid var(--ln);border-radius:8px;display:flex;flex-direction:column;gap:3px}
+.mc.tw{background:color-mix(in srgb,var(--sky) 7%,var(--bg))}
+.mc.today{border:2px solid var(--red);padding:5px}
+.md{font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums}
+.mc.today .md{color:var(--red);font-weight:700}
+.chip{display:block;width:100%;min-height:0;padding:2px 6px;border:0;border-left:3px solid var(--c);border-radius:4px;background:color-mix(in srgb,var(--c) 14%,var(--bg));font-size:12.5px;line-height:1.35;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip:hover:not(:disabled){border-color:var(--c);background:color-mix(in srgb,var(--c) 24%,var(--bg))}
+.chip span{margin-right:5px;color:var(--mut);font-variant-numeric:tabular-nums}
+.chip.sel{outline:2px solid var(--c);outline-offset:1px}
+.mempty{margin:12px 0 0}
+aside{overflow-y:auto;background:var(--panel);border-left:1px solid var(--ln);padding:16px 16px 24px}
+#ed{background:var(--bg);border:1px solid var(--ln);border-radius:12px;padding:14px;margin-bottom:18px;display:grid;gap:12px}
+.edh{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.edh strong{display:block;font-size:16px}
+#edMeta{display:block;font-size:14px;color:var(--mut);white-space:nowrap;font-variant-numeric:tabular-nums}
+label,.lb{display:block;font-size:13px;color:var(--mut)}
+input[type=text],select{display:block;width:100%;margin-top:4px;min-height:44px;padding:0 10px;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--ln);border-radius:8px}
+input[type=color]{width:52px;height:44px;padding:2px;border:1px solid var(--ln);border-radius:8px;background:var(--bg);cursor:pointer}
+.cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(94px,1fr));gap:6px;margin-top:4px}
+.cats button{padding:0 8px;font-size:14px;justify-content:flex-start}
+.cats [aria-pressed=true]{border:2px solid var(--c);background:color-mix(in srgb,var(--c) 15%,var(--bg));font-weight:600}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;flex:none}
+.r2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.r3{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.r3 select{width:auto;flex:1 1 130px;margin:0}
+.ghost{border-color:transparent;background:none;color:var(--mut);padding:0 6px}
+.danger{color:var(--red);border-color:color-mix(in srgb,var(--red) 45%,var(--ln))}
+.scope{margin:0;font-size:15px;font-weight:600}
+.kp{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 16px;margin:12px 0 10px}
+.kp b{display:block;font-size:24px;line-height:1.1;white-space:nowrap;font-variant-numeric:tabular-nums}
+.kp span{font-size:13px;color:var(--mut)}
+.br{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"n v" "k k";align-items:center;gap:3px 8px;padding:5px 0;font-size:15px}
+.bn{grid-area:n;display:flex;align-items:center;gap:8px;white-space:nowrap}
+.bv{grid-area:v}
+.bk{grid-area:k;height:8px;border-radius:4px;background:var(--ln);overflow:hidden}
+.bk i{display:block;height:100%;border-radius:4px}
+.bv{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.un{background:repeating-linear-gradient(135deg,var(--mut) 0 1.5px,transparent 1.5px 5px)!important;opacity:.6}
+ul{list-style:none;margin:0;padding:0}
+#ovl li,#wat li{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--ln);font-size:15px}
+#ovl li{justify-content:space-between}
+#ovl li>span,#wat li>span:last-child{color:var(--mut);font-variant-numeric:tabular-nums;white-space:nowrap}
+#wat li>span:last-child{white-space:normal;color:var(--ink)}
+.lk{min-height:32px;padding:0;border:0;background:none;color:var(--red);font-weight:600;text-align:left;display:block}
+.lk small{display:block;font-size:12px;font-weight:400;color:var(--mut)}
+.none{color:var(--mut)}
+.wt{display:inline-flex;align-items:center;gap:4px;flex:none;color:var(--sky);font-weight:600;font-variant-numeric:tabular-nums}
+.note{margin:20px 0 0;font-size:13px;color:var(--mut)}
+.cath{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:14px 0 4px}
+.cath h3{margin:0}
+#catBtn{min-height:36px;padding:0 12px;font-size:14px}
+#catEd{display:grid;gap:8px;margin-top:6px}
+.cr{display:flex;align-items:center;gap:10px;font-size:15px;color:var(--ink)}
+.cr .sw{width:14px;height:14px}
+.cr input[type=text]{margin-top:0;flex:1 1 auto}
+#catReset{justify-self:start}
+.fq button{--c:var(--ink)}
+.fq [data-f=""]{grid-column:1/-1}
+.cats.wks{grid-template-columns:repeat(auto-fit,minmax(56px,1fr))}
+.wks button{justify-content:center;--c:var(--ink)}
+.hint{display:block;margin-top:6px;font-size:13px;color:var(--mut)}
+.hint:empty{display:none}
+.mt{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+.mt th{padding:4px 0;font-size:12px;font-weight:600;color:var(--mut);text-align:left;vertical-align:bottom;border-bottom:1px solid var(--ln)}
+.mt td{padding:6px 0;border-bottom:1px solid var(--ln);white-space:nowrap}
+.mt th+th,.mt td+td{text-align:right;padding-left:8px}
+.mt tfoot td{font-weight:700;border-bottom:0}
+#mtg{container-type:inline-size}
+@container (max-width:259px){.mt{font-size:13px}.mt th{font-size:11px}.mt th+th,.mt td+td{padding-left:5px}}
+.mo{margin:4px 0 0;font-size:14px;color:var(--mut)}
+.mo b{color:var(--ink)}
+.mx{margin-top:8px}
+.mx summary{min-height:36px;font-size:14px;list-style:none}
+.mx summary::-webkit-details-marker{display:none}
+.ml li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--ln);font-size:15px}
+.ml small{display:block;font-size:13px;color:var(--mut)}
+.ml li>span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:12px;max-width:calc(100% - 32px);padding:8px 8px 8px 16px;border-radius:12px;background:var(--ink);color:var(--bg);box-shadow:0 10px 30px rgb(0 0 0/.25)}
+.toast button{min-height:36px;background:transparent;color:inherit;border-color:color-mix(in srgb,var(--bg) 40%,transparent)}
+@media (max-width:599px){
+ html,body{height:auto}
+ body{display:block;overflow:visible}
+ main{display:block}
+ .tlw{overflow:visible}
+ aside{border-left:0;border-top:1px solid var(--ln)}
+ #ed{position:fixed;left:0;right:0;bottom:0;z-index:40;max-height:75vh;overflow:auto;margin:0;border-radius:16px 16px 0 0;box-shadow:0 -10px 30px rgb(0 0 0/.22)}
+ .tabs{gap:4px;padding:0 10px 10px}
+ .tabs button{padding:6px}
+ .bar{padding:0 10px 10px}
+ .cw{margin-left:0}
+}
+/* Week and Month need the width: below 900px they take the full page and the summary moves underneath */
+@media (min-width:600px) and (max-width:899px){
+ html:not([data-view=day]),html:not([data-view=day]) body{height:auto}
+ html:not([data-view=day]) body{display:block;overflow:visible}
+ html:not([data-view=day]) main{display:block}
+ html:not([data-view=day]) .tlw{overflow:visible}
+ html:not([data-view=day]) aside{border-left:0;border-top:1px solid var(--ln)}
+ html:not([data-view=day]) #ed{position:fixed;left:0;right:0;bottom:0;z-index:40;max-height:75vh;overflow:auto;margin:0;border-radius:16px 16px 0 0;box-shadow:0 -10px 30px rgb(0 0 0/.22)}
+}
+</style>
+</head>
+<body>
+<header>
+ <h1>Time blocking planner</h1>
+ <div class="seg" id="views" role="group" aria-label="View">
+  <button type="button" data-v="day" aria-pressed="false">Day</button>
+  <button type="button" data-v="week" aria-pressed="true">Week</button>
+  <button type="button" data-v="month" aria-pressed="false">Month</button>
+ </div>
+ <div class="acts">
+  <button type="button" id="undo" title="Undo (Ctrl+Z)">Undo</button>
+  <button type="button" id="redo" title="Redo (Ctrl+Y)">Redo</button>
+  <button type="button" id="add" class="pri" title="Or double-click an empty slot">Add block</button>
+  <details class="menu" id="menu">
+   <summary>More</summary>
+   <div>
+    <button type="button" id="resetDay">Reset this day to typical</button>
+    <button type="button" id="resetWeek">Reset whole week to typical</button>
+    <button type="button" id="exp">Export week (.json)</button>
+    <label class="btn" for="imp">Import week (.json)</label>
+   </div>
+  </details>
+  <input type="file" id="imp" accept=".json,application/json" hidden>
+ </div>
+</header>
+<div class="bar" id="nav" hidden>
+ <button type="button" class="ic" id="prev" aria-label="Previous week">‹</button>
+ <button type="button" class="ic" id="next" aria-label="Next week">›</button>
+ <button type="button" id="today">This week</button>
+ <span id="range"></span>
+ <label class="cw">This week is<select id="cwSel"><option value="0">W1</option><option value="1">W2</option><option value="2">W3</option><option value="3">W4</option></select></label>
+</div>
+<nav class="tabs" id="tabs" role="tablist" aria-label="Days"></nav>
+<main>
+ <div class="tlw" id="tlw">
+  <div class="wkh" id="wkh" hidden></div>
+  <div class="tl" id="tl">
+   <div class="lane" id="lane"><div class="gaps"></div></div>
+   <div class="wlanes" id="wl" hidden></div>
+   <div class="now" id="now" hidden></div>
+  </div>
+  <div class="mon" id="mon" hidden></div>
+ </div>
+ <aside id="side">
+  <section id="ed" hidden aria-label="Edit block">
+   <div class="edh"><div><strong>Edit block</strong><span id="edMeta"></span></div><button type="button" id="edClose">Done</button></div>
+   <label>Name<input type="text" id="edName" maxlength="80" autocomplete="off"></label>
+   <div><span class="lb">Category</span><div class="cats" id="edCats"></div></div>
+   <div><span class="lb">Meeting frequency</span><div class="cats fq" id="edFreq"></div><span class="hint" id="edFreqHint"></span></div>
+   <div id="edWkRow" hidden><span class="lb" id="edWkLb">Which weeks</span><div class="cats wks" id="edWk"></div></div>
+   <div class="r3"><label for="edCol">Colour</label><input type="color" id="edCol"><button type="button" id="edColReset" class="ghost">Use category colour</button></div>
+   <div class="r2"><label>Start<select id="edS"></select></label><label>End<select id="edE"></select></label></div>
+   <div class="r3"><button type="button" id="edDup">Duplicate</button><select id="edCopy" aria-label="Copy to another day"></select><button type="button" id="edDel" class="danger">Delete</button></div>
+  </section>
+  <p class="scope" id="scope"></p>
+  <div class="kp"><div><b id="kPl"></b><span>planned</span></div><div><b id="kUn"></b><span>unplanned of <span id="kTot"></span></span></div></div>
+  <div class="cath"><h3>Categories</h3><button type="button" id="catBtn" aria-controls="catEd" aria-expanded="false">Rename</button></div>
+  <div id="bars"></div>
+  <div id="catEd" hidden></div>
+  <h3>Meetings</h3>
+  <div id="mtg"></div>
+  <h3>Overlaps</h3>
+  <ul id="ovl"></ul>
+  <div id="watS"><h3>Water checkpoints</h3><ul id="wat"></ul></div>
+  <p class="note" id="note"></p>
+ </aside>
+</main>
+<div class="toast" id="toast" role="status" hidden></div>
+<script>
+{
+const $=i=>document.getElementById(i);
+const HH=64,D0=300,D1=1380,SN=15,PPM=HH/60,KEY='time-blocks-v1',UIKEY='time-blocks-ui';
+const CATS=[{k:'work',n:'Work',c:'#2563eb'},{k:'health',n:'Health',c:'#16a34a'},{k:'meals',n:'Meals',c:'#e07b00'},{k:'learn',n:'Learning',c:'#7c3aed'},{k:'pers',n:'Personal',c:'#db2777'},{k:'rout',n:'Routine',c:'#64748b'}];
+const CM=Object.fromEntries(CATS.map(c=>[c.k,c]));
+const DAYS=[['mon','Mon','Monday'],['tue','Tue','Tuesday'],['wed','Wed','Wednesday'],['thu','Thu','Thursday'],['fri','Fri','Friday']];
+const DN=Object.fromEntries(DAYS.map(d=>[d[0],d[2]]));
+const DI=Object.fromEntries(DAYS.map((d,i)=>[d[0],i]));
+const WATER=[720,1020,1260];
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+/* Typical week: a sample to edit, or replace with More > Import. */
+const AM=['05:00-05:30|Sleep|health','05:30-06:00|Wake up & shower|rout','06:00-06:30|Breakfast|meals','06:30-07:15|Commute to work|rout','07:15-08:00|Emails & plan the day|work','08:00-08:30|Daily stand-up|work','08:30-09:00|Daily team review|work','12:00-13:00|Lunch|meals'];
+const EOD=['22:00-22:30|Wind down|rout','22:30-23:00|Sleep|health'];
+const TPL={
+mon:[...AM,'09:15-11:15|Team workshop|work','11:15-12:00|Follow-ups & emails|work','13:00-14:00|1-on-1 (bi-weekly)|work','14:00-15:00|Focus work|work','15:00-15:30|Change review (bi-weekly)|work','15:30-17:00|Focus work|work','17:00-18:00|Training session|work','18:00-18:30|Status check|work','18:30-19:15|Commute home|rout','19:15-20:00|Dinner|meals','20:00-22:00|Family time|pers',...EOD],
+tue:[...AM,'09:15-10:15|Department meeting|work','10:15-12:00|Focus work|work','13:00-14:00|Improvement meeting|work','14:00-17:00|Focus work|work','17:00-17:45|Commute home|rout','18:00-19:00|Exercise|health','19:00-19:45|Dinner|meals','20:00-21:00|Study|learn','21:00-22:00|Family time|pers',...EOD],
+wed:[...AM,'09:15-10:45|Site walk|work','10:45-11:45|Business review (bi-weekly)|work','13:00-13:30|Problem-solving review (bi-weekly)|work','13:30-17:00|Focus work|work','17:00-17:45|Commute home|rout','18:00-19:00|Errands & groceries|pers','19:00-19:45|Dinner|meals','20:00-22:00|Family time|pers',...EOD],
+thu:[...AM,'09:15-10:15|Performance review|work','10:15-12:00|Focus work|work','13:00-13:30|Digital projects (bi-weekly)|work','13:30-14:00|Operations meeting|work','14:00-17:00|Focus work|work','17:00-17:45|Commute home|rout','18:00-19:00|Exercise|health','19:00-19:45|Dinner|meals','20:00-21:00|Study|learn','21:00-22:00|Family time|pers',...EOD],
+fri:[...AM,'09:00-10:00|Safety review (bi-weekly)|work','10:00-12:00|Focus work|work','13:00-16:00|Focus work|work','16:00-17:00|Week wrap-up & next-week plan|work','17:00-17:45|Commute home|rout','18:00-19:00|Exercise|health','19:00-20:30|Dinner out|meals','20:30-22:30|Free time|pers','22:30-23:00|Sleep|health']};
+const DROP='<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M12 2.5C9 7 5.5 10.4 5.5 14.3a6.5 6.5 0 0 0 13 0C18.5 10.4 15 7 12 2.5z" fill="currentColor"/></svg>';
+const WARN='<svg class="warn" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8 1.6 21h20.8L12 2.8z" fill="currentColor"/><path d="M12 9.5v5.2M12 17.6v.4" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg>';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const tm=s=>{const[h,m]=s.split(':');return h*60+ +m};
+const fmt=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+const dur=m=>{m=Math.round(m);const h=Math.floor(m/60),r=m%60;return h&&r?h+'h '+r+'m':h?h+'h':r+'m'};
+/* meeting frequency: m = times one block happens in a month of 4 weeks (a W1-W4 cycle).
+   A daily meeting is one block on each weekday tab, so each of those blocks happens 4 times a month. */
+const FQ=[{k:'daily',n:'Daily',m:4},{k:'weekly',n:'Weekly',m:4},{k:'biweekly',n:'Bi-weekly',m:2},{k:'monthly',n:'Monthly',m:1}];
+const FM=Object.fromEntries(FQ.map(f=>[f.k,f]));
+const norm=t=>String(t||'').trim().toLowerCase();
+const clamp=(v,a,b)=>Math.min(Math.max(v,a),b);
+const snap=v=>Math.round(v/SN)*SN;
+let seq=0;
+const nid=()=>'b'+Date.now().toString(36)+(seq++).toString(36);
+const todayKey=()=>['sun','mon','tue','wed','thu','fri','sat'][new Date().getDay()];
+/* Calendar weeks. The plan repeats on a 4-week cycle: bi-weekly = W1 + W3 (or W2 + W4), monthly = one of W1-W4.
+   By default ISO WK1 of 2027 (Mon 4 Jan 2027) is W1, so WK1, 5, 9 ... are W1; "This week is" shifts the cycle (saved as cyc). */
+const EPOCH=Date.UTC(2027,0,4),WMS=6048e5;
+const addDays=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const same=(a,b)=>ymd(a)===ymd(b);
+const utc=d=>Date.UTC(d.getFullYear(),d.getMonth(),d.getDate());
+const monOf=d=>addDays(d,-((d.getDay()+6)%7));
+const thisMon=()=>{const t=new Date(),k=t.getDay();return addDays(monOf(t),k===0||k===6?7:0)};
+const mod4=n=>((n%4)+4)%4;
+const cwOf=m=>mod4(Math.round((utc(m)-EPOCH)/WMS)+cyc);
+const cycStart=m=>addDays(m,-7*cwOf(m));
+const isoWk=m=>{const th=addDays(m,3),w1=monOf(new Date(th.getFullYear(),0,4));return 1+Math.round((utc(m)-utc(w1))/WMS)};
+function rangeTxt(a,n){
+ const b=addDays(a,n),A=`${a.getDate()} ${MON[a.getMonth()]}`,B=`${b.getDate()} ${MON[b.getMonth()]} ${b.getFullYear()}`;
+ return a.getFullYear()!==b.getFullYear()?`${A} ${a.getFullYear()} – ${B}`:a.getMonth()!==b.getMonth()?`${A} – ${B}`:`${a.getDate()} – ${B}`}
+const wOf=b=>b.f==='biweekly'?(b.w===1?1:0):b.f==='monthly'?(b.w>=1&&b.w<=3?b.w:0):0;
+const occurs=(b,w)=>b.f==='biweekly'?w%2===wOf(b):b.f==='monthly'?w===wOf(b):true;
+const occ=(l,w)=>w==null?l:l.filter(b=>occurs(b,w));
+const wTxt=b=>b.f==='biweekly'?(wOf(b)?'W2 & W4':'W1 & W3'):b.f==='monthly'?'W'+(wOf(b)+1):'';
+function tplDay(d){return TPL[d].map(x=>{const[t,n,c]=x.split('|'),[a,b]=t.split('-');return{id:nid(),t:n,c,s:tm(a),e:tm(b)}}).sort((a,b)=>a.s-b.s)}
+function tplWeek(){const o={};for(const[d]of DAYS)o[d]=tplDay(d);return o}
+function cleanNames(o){const r={};for(const c of CATS){const v=o&&typeof o[c.k]==='string'?o[c.k].trim().slice(0,24):'';r[c.k]=v||c.n}return r}
+const cn=k=>String(names[k]||'').trim()||CM[k].n;
+function clean(o){
+ if(!o||typeof o!=='object'||!DAYS.some(([k])=>Array.isArray(o[k])))return null;
+ const out={},ids=new Set();
+ for(const[k]of DAYS){
+  out[k]=(Array.isArray(o[k])?o[k]:[]).map(b=>{
+   if(!b||typeof b!=='object')return null;
+   let s=snap(+b.s),e=snap(+b.e);
+   if(!isFinite(s)||!isFinite(e))return null;
+   s=clamp(s,D0,D1-SN);e=clamp(e,s+SN,D1);
+   let id=typeof b.id==='string'&&/^[\w-]{1,40}$/.test(b.id)?b.id:'';
+   if(!id||ids.has(id))id=nid();
+   ids.add(id);
+   const r={id,t:String(b.t??'').slice(0,80),c:CM[b.c]?b.c:'pers',s,e};
+   if(typeof b.col==='string'&&/^#[0-9a-f]{6}$/i.test(b.col))r.col=b.col.toLowerCase();
+   if(FM[b.f]){r.f=b.f;if((b.f==='biweekly'&&b.w===1)||(b.f==='monthly'&&(b.w===1||b.w===2||b.w===3)))r.w=b.w}
+   return r}).filter(Boolean).sort((a,b)=>a.s-b.s)}
+ return out}
+
+let storeOK=true,raw=null,days=null,names=cleanNames(null),cyc=0;
+try{raw=localStorage.getItem(KEY)}catch(e){storeOK=false}
+try{const j=JSON.parse(raw||'null');if(j&&j.v===1){days=clean(j.days);names=cleanNames(j.names);if(Number.isInteger(j.cyc))cyc=mod4(j.cyc)}}catch(e){}
+if(!days)days=tplWeek();
+let view='week';
+try{const u=JSON.parse(localStorage.getItem(UIKEY)||'null');if(u&&['day','week','month'].includes(u.view))view=u.view}catch(e){}
+let cur=DN[todayKey()]?todayKey():'mon',sel=null,wk0=thisMon(),hist=[],fut=[],drag=null,noClickUntil=0,saveT=0,toastT=0,catMode=false,catBefore=null,mOpen=false,tlTop=null;
+const snapStr=()=>JSON.stringify({days,names,cyc});
+const list=()=>days[cur];
+const find=id=>list().find(b=>b.id===id);
+const els=new Map();
+const tabs=$('tabs'),lane=$('lane'),wl=$('wl'),nowEl=$('now'),tlw=$('tlw'),menu=$('menu');
+
+function save(){clearTimeout(saveT);saveT=setTimeout(()=>{try{const o={v:1,days,names};if(cyc)o.cyc=cyc;localStorage.setItem(KEY,JSON.stringify(o));storeOK=true}catch(e){storeOK=false}renderNote()},250)}
+function pushHist(before){if(before===snapStr())return;hist.push(before);if(hist.length>100)hist.shift();fut=[];save()}
+function act(fn){const before=snapStr();fn();pushHist(before);render()}
+function restore(s){const o=JSON.parse(s);days=o.days;names=o.names;cyc=o.cyc||0}
+function undo(){if(!hist.length)return;fut.push(snapStr());restore(hist.pop());if(sel&&!find(sel))sel=null;save();render()}
+function redo(){if(!fut.length)return;hist.push(snapStr());restore(fut.pop());if(sel&&!find(sel))sel=null;save();render()}
+
+function union(l){const out=[];for(const[s,e]of l.map(b=>[b.s,b.e]).sort((a,b)=>a[0]-b[0])){const z=out[out.length-1];if(z&&s<=z[1])z[1]=Math.max(z[1],e);else out.push([s,e])}return out}
+function stats(l){const cat={};for(const c of CATS)cat[c.k]=0;for(const b of l)cat[b.c]+=b.e-b.s;const pl=union(l).reduce((a,[s,e])=>a+e-s,0);return{cat,pl,un:D1-D0-pl}}
+function gaps(l){const g=[];let t=D0;for(const[s,e]of union(l)){if(s>t)g.push([t,s]);t=Math.max(t,e)}if(t<D1)g.push([t,D1]);return g}
+function overlaps(l){const o=[],s=[...l].sort((a,b)=>a.s-b.s||a.e-b.e);for(let i=0;i<s.length;i++)for(let j=i+1;j<s.length&&s[j].s<s[i].e;j++)o.push({a:s[i],b:s[j],s:s[j].s,e:Math.min(s[i].e,s[j].e)});return o}
+function layout(l){
+ const pos={},L=[...l].sort((a,b)=>a.s-b.s||b.e-a.e);let cl=[],cols=[],cEnd=-1;
+ const flush=()=>{for(const b of cl)pos[b.id].n=cols.length;cl=[];cols=[]};
+ for(const b of L){
+  if(cl.length&&b.s>=cEnd)flush();
+  let i=cols.findIndex(e=>e<=b.s);
+  if(i<0){i=cols.length;cols.push(b.e)}else cols[i]=b.e;
+  pos[b.id]={col:i,n:1};cl.push(b);cEnd=Math.max(cEnd,b.e)}
+ flush();return pos}
+
+function buildStatic(){
+ tabs.innerHTML=DAYS.map(([k,s])=>`<button type="button" role="tab" id="tab-${k}" data-d="${k}"><span class="dn"><span>${s}</span><b class="dot" title="Has overlaps" hidden></b></span><span class="mini"></span></button>`).join('');
+ wl.innerHTML=DAYS.map(([k])=>`<div class="lane" data-d="${k}"><div class="gaps"></div><div class="nowl" hidden></div></div>`).join('');
+ $('wkh').innerHTML=DAYS.map(([k,,n])=>`<button type="button" data-d="${k}" title="Open ${n} in Day view"></button>`).join('');
+ let h='';
+ for(let x=5;x<=23;x++){const m=x*60,w=WATER.includes(m);h+=`<div class="hl${w?' w':''}" style="top:${(m-D0)*PPM}px">${w?DROP:''}${fmt(m)}</div>`}
+ for(const w of WATER)h+=`<div class="wl" style="top:${(w-D0)*PPM}px" title="Water checkpoint"></div>`;
+ $('tl').insertAdjacentHTML('afterbegin',h);
+ $('tl').style.height=(D1-D0)*PPM+'px';
+ document.documentElement.style.setProperty('--hh',HH+'px');
+ $('edCats').innerHTML=CATS.map(c=>`<button type="button" data-k="${c.k}" style="--c:${c.c}"><i class="sw" style="background:${c.c}"></i><span>${c.n}</span></button>`).join('');
+ $('catEd').innerHTML=CATS.map(c=>`<label class="cr"><i class="sw" style="background:${c.c}"></i><input type="text" id="cn-${c.k}" data-k="${c.k}" maxlength="24" placeholder="${c.n}" autocomplete="off" aria-label="Name for the ${c.n} category"></label>`).join('')+'<button type="button" id="catReset" class="ghost">Back to default names</button>';
+ let o1='',o2='';
+ for(let m=D0;m<=D1;m+=SN){if(m<D1)o1+=`<option value="${m}">${fmt(m)}</option>`;if(m>D0)o2+=`<option value="${m}">${fmt(m)}</option>`}
+ $('edS').innerHTML=o1;$('edE').innerHTML=o2;
+ $('edCopy').innerHTML='<option value="">Copy to…</option><option value="*">All other weekdays</option>'+DAYS.map(d=>`<option value="${d[0]}">${d[2]}</option>`).join('');
+ $('edFreq').innerHTML='<button type="button" data-f="">Not a meeting</button>'+FQ.map(f=>`<button type="button" data-f="${f.k}">${f.n}</button>`).join('');
+}
+
+function renderNav(){
+ for(const b of $('views').children)b.setAttribute('aria-pressed',String(b.dataset.v===view));
+ document.documentElement.dataset.view=view;
+ const dv=view==='day',mv=view==='month',tm0=thisMon();
+ tabs.hidden=!dv;$('nav').hidden=dv;
+ lane.hidden=!dv;wl.hidden=view!=='week';$('wkh').hidden=view!=='week';$('tl').hidden=mv;$('mon').hidden=!mv;
+ $('add').hidden=mv;
+ $('resetDay').textContent=`Reset ${DN[cur]} to typical`;
+ if(dv)return;
+ const m0=cycStart(wk0);
+ $('prev').setAttribute('aria-label',mv?'Previous 4 weeks':'Previous week');
+ $('next').setAttribute('aria-label',mv?'Next 4 weeks':'Next week');
+ $('today').textContent=mv?'This month':'This week';
+ $('today').disabled=mv?same(m0,cycStart(tm0)):same(wk0,tm0);
+ $('range').innerHTML=mv?`${rangeTxt(m0,25)}<small>WK${isoWk(m0)}–${isoWk(addDays(m0,21))}</small>`:`${rangeTxt(wk0,4)}<small>WK${isoWk(wk0)} · W${cwOf(wk0)+1}</small>`;
+ $('cwSel').value=String(cwOf(tm0))}
+function renderTabs(){
+ const tk=todayKey();
+ for(const[k]of DAYS){
+  const b=$('tab-'+k),l=days[k],st=stats(l);
+  b.setAttribute('aria-selected',String(k===cur));
+  b.classList.toggle('today',k===tk);
+  b.querySelector('.dot').hidden=!overlaps(l).length;
+  b.querySelector('.mini').innerHTML=CATS.map(c=>st.cat[c.k]?`<i style="flex:${st.cat[c.k]};background:${c.c}"></i>`:'').join('')+(st.un?`<i class="un" style="flex:${st.un}"></i>`:'');
+  b.title=`${DN[k]}: ${dur(st.pl)} planned, ${dur(st.un)} unplanned`}
+}
+/* draw the blocks l of day d into lane ln; w = cycle week shown (null = typical day) */
+function drawLane(ln,d,l,w,seen){
+ const dx=drag&&drag.moved&&drag.td!==drag.d?drag.id:null;
+ const lay=dx?l.filter(b=>b.id!==dx):l,pos=layout(lay),ov=new Set();
+ for(const o of overlaps(lay)){ov.add(o.a.id);ov.add(o.b.id)}
+ for(const b of l){
+  let el=els.get(b.id);
+  if(!el){el=document.createElement('div');el.className='blk';el.dataset.id=b.id;el.tabIndex=0;el.setAttribute('role','button');el.innerHTML='<div class="bt"></div><div class="bm"></div><div class="grip"></div>'+WARN;els.set(b.id,el)}
+  if(el.parentNode!==ln&&!(drag&&drag.el===el))ln.appendChild(el);
+  seen.add(b.id);
+  const h=(b.e-b.s)*PPM;let o=ov.has(b.id);
+  el.style.top=(b.s-D0)*PPM+'px';el.style.height=h+'px';
+  if(b.id===dx){
+   const L=wl.children;el.style.left='2px';el.style.width='calc(100% - 4px)';
+   el.style.transform=`translateX(${L[DI[drag.td]].offsetLeft-L[DI[drag.d]].offsetLeft}px)`;
+   o=occ(days[drag.td],w).some(x=>x.s<b.e&&b.s<x.e)}
+  else{const p=pos[b.id];el.style.left=`calc(${p.col/p.n*100}% + 2px)`;el.style.width=`calc(${100/p.n}% - 4px)`;el.style.transform=''}
+  el.style.setProperty('--c',b.col||CM[b.c].c);
+  el.classList.toggle('sm',h<44);el.classList.toggle('ov',o);el.classList.toggle('sel',b.id===sel);
+  el.querySelector('.bt').textContent=b.t||'Untitled';
+  el.querySelector('.bm').textContent=`${fmt(b.s)}–${fmt(b.e)} · ${dur(b.e-b.s)}${FM[b.f]?' · '+FM[b.f].n:''}`;
+  el.title=w==null?'':`${b.t||'Untitled'} · ${fmt(b.s)}–${fmt(b.e)}`;
+  el.setAttribute('aria-label',`${w==null?'':DN[d]+', '}${b.t||'Untitled'}, ${cn(b.c)}, ${fmt(b.s)} to ${fmt(b.e)}${FM[b.f]?', '+FM[b.f].n+' meeting':''}${o?', overlaps another block':''}`)}
+ ln.querySelector('.gaps').innerHTML=gaps(lay).map(([s,e])=>`<div class="gap" style="top:${(s-D0)*PPM}px;height:${(e-s)*PPM}px">${e-s>=30?'Unplanned '+dur(e-s):''}</div>`).join('');
+}
+function renderTL(){
+ const seen=new Set();
+ if(view==='day'){lane.dataset.d=cur;drawLane(lane,cur,days[cur],null,seen)}
+ else if(view==='week'){const w=cwOf(wk0);for(const ln of wl.children){const d=ln.dataset.d;drawLane(ln,d,occ(days[d],w),w,seen)}}
+ for(const[id,el]of els)if(!seen.has(id)&&!(drag&&drag.el===el)){el.remove();els.delete(id)}
+}
+function renderWkHead(){
+ const t=ymd(new Date());
+ [...$('wkh').children].forEach((x,i)=>{const dt=addDays(wk0,i);x.innerHTML=`<span>${DAYS[i][1]}</span> <span>${dt.getDate()} ${MON[dt.getMonth()]}</span>`;x.classList.toggle('td',ymd(dt)===t)})}
+function renderNow(){
+ const d=new Date(),m=d.getHours()*60+d.getMinutes(),inR=m>=D0&&m<=D1,tk=todayKey();
+ const on=view==='day'&&cur===tk&&inR;
+ nowEl.hidden=!on;if(on)nowEl.style.top=(m-D0)*PPM+'px';
+ const wkOn=view==='week'&&same(wk0,monOf(d))&&DI[tk]!=null&&inR;
+ for(const ln of wl.children){const n=ln.querySelector('.nowl'),show=wkOn&&ln.dataset.d===tk;n.hidden=!show;if(show)n.style.top=(m-D0)*PPM+'px'}}
+/* month = the 4-week cycle (W1-W4) that holds the shown week; meetings only */
+function renderMonth(){
+ const m0=cycStart(wk0),tm0=thisMon(),t=ymd(new Date());
+ let h='<div class="mg"><div class="mh">Week</div>'+DAYS.map(d=>`<div class="mh">${d[1]}</div>`).join(''),any=false;
+ for(let w=0;w<4;w++){
+  const mon=addDays(m0,7*w),tw=same(mon,tm0);let wm=0,cells='';
+  DAYS.forEach(([d,,n],i)=>{
+   const dt=addDays(mon,i),ms=days[d].filter(b=>FM[b.f]&&occurs(b,w)).sort((a,b)=>a.s-b.s),dl=`${dt.getDate()} ${MON[dt.getMonth()]}`;
+   if(ms.length)any=true;
+   for(const b of ms)wm+=b.e-b.s;
+   cells+=`<div class="mc${tw?' tw':''}${ymd(dt)===t?' today':''}"><div class="md">${dl}</div>${ms.map(b=>`<button type="button" class="chip${b.id===sel?' sel':''}" data-d="${d}" data-id="${esc(b.id)}" style="--c:${b.col||CM[b.c].c}" title="${esc(`${b.t||'Untitled'} · ${fmt(b.s)}–${fmt(b.e)}`)}" aria-label="${esc(`${n} ${dl}: ${b.t||'Untitled'}, ${fmt(b.s)} to ${fmt(b.e)}`)}"><span>${fmt(b.s)}</span>${esc(b.t||'Untitled')}</button>`).join('')}</div>`});
+  h+=`<button type="button" class="mw${tw?' tw':''}" data-mon="${ymd(mon)}" title="Meetings ${dur(wm)}. Open this week"><b>W${w+1}</b><span>WK${isoWk(mon)}</span><span>${wm?dur(wm):'–'}</span></button>`+cells}
+ $('mon').innerHTML=h+'</div>'+(any?'':'<p class="none mempty">No meetings marked yet. Open a meeting block in Day or Week view and choose how often it happens.</p>');
+}
+function renderMeetings(){
+ const G=new Map();
+ for(const[d]of DAYS)for(const b of days[d]){
+  const f=FM[b.f];if(!f)continue;
+  const k=b.f+'|'+wOf(b)+'|'+norm(b.t);let g=G.get(k);
+  if(!g){g={t:(b.t||'Untitled').trim(),f:b.f,wt:wTxt(b),ds:new Set(),mo:0};G.set(k,g)}
+  g.ds.add(d);g.mo+=(b.e-b.s)*f.m}
+ const gs=[...G.values()].sort((a,b)=>b.mo-a.mo);
+ if(!gs.length){$('mtg').innerHTML='<p class="none">None marked yet. Open a meeting block and pick how often it happens.</p>';return}
+ let tn=0,tw=0,tmo=0;
+ const rows=FQ.map(f=>{
+  const s=gs.filter(g=>g.f===f.k),mo=s.reduce((a,g)=>a+g.mo,0),w=Math.round(mo/4);tn+=s.length;tw+=w;tmo+=mo;
+  return`<tr><td>${f.n}</td><td>${s.length||'–'}</td><td>${s.length?dur(w):'–'}</td><td>${s.length?dur(mo):'–'}</td></tr>`}).join('');
+ const dl=g=>g.ds.size===DAYS.length?'Mon–Fri':DAYS.filter(([d])=>g.ds.has(d)).map(d=>d[1]).join(', ');
+ let wk='';
+ if(view==='week'){const w=cwOf(wk0);let m=0;for(const[d]of DAYS)for(const b of days[d])if(FM[b.f]&&occurs(b,w))m+=b.e-b.s;wk=`<p class="mo">WK${isoWk(wk0)} (W${w+1}): <b>${dur(m)}</b> of meetings</p>`}
+ $('mtg').innerHTML=`<table class="mt"><thead><tr><th>Frequency</th><th>Meetings</th><th>Per week</th><th>Per month</th></tr></thead><tbody>${rows}</tbody><tfoot><tr><td>Total</td><td>${tn}</td><td>${dur(tw)}</td><td>${dur(tmo)}</td></tr></tfoot></table><p class="mo">Month = 4 weeks (W1–W4)</p>${wk}<details class="mx"${mOpen?' open':''}><summary>Each meeting</summary><ul class="ml">${gs.map(g=>`<li><span>${esc(g.t)}<small>${FM[g.f].n}${g.wt?' '+g.wt:''} · ${dl(g)}</small></span><span>${dur(g.mo/4)} / wk</span></li>`).join('')}</ul></details>`;
+}
+/* what the summary covers: the typical day, the shown week, or the 4 weeks */
+function scope(){
+ if(view==='day')return{label:`${DN[cur]} · typical day`,parts:[{d:cur,l:days[cur]}]};
+ if(view==='week'){const w=cwOf(wk0);return{label:`WK${isoWk(wk0)} · ${rangeTxt(wk0,4)}`,parts:DAYS.map(([d])=>({d,l:occ(days[d],w)}))}}
+ const m0=cycStart(wk0),parts=[];
+ for(let w=0;w<4;w++)for(const[d]of DAYS)parts.push({d,w,l:occ(days[d],w)});
+ return{label:`4 weeks · ${rangeTxt(m0,25)}`,parts}}
+function renderSide(){
+ const b=sel&&find(sel);
+ $('ed').hidden=!b;
+ if(b){
+  const n=$('edName');if(document.activeElement!==n)n.value=b.t;
+  $('edMeta').textContent=`${DAYS[DI[cur]][1]} · ${fmt(b.s)}–${fmt(b.e)} · ${dur(b.e-b.s)}`;
+  for(const x of $('edCats').children){x.setAttribute('aria-pressed',String(x.dataset.k===b.c));x.querySelector('span').textContent=cn(x.dataset.k)}
+  for(const x of $('edFreq').children)x.setAttribute('aria-pressed',String(x.dataset.f===(FM[b.f]?b.f:'')));
+  const key=norm(b.t),on=new Set();let cnt=0;
+  if(key)for(const[d]of DAYS)for(const o of days[d])if(norm(o.t)===key){cnt++;on.add(d)}
+  const miss=b.f==='daily'?DAYS.filter(([d])=>d!==cur&&!on.has(d)).map(d=>d[1]):[];
+  $('edFreqHint').textContent=[cnt>1?`Applies to all ${cnt} "${b.t.trim()}" blocks.`:'',miss.length?`Not on ${miss.join(', ')} yet: Copy to… → All other weekdays.`:''].filter(Boolean).join(' ');
+  const wr=$('edWkRow'),wf=b.f==='biweekly'||b.f==='monthly';wr.hidden=!wf;
+  if(wf){
+   if(wr.dataset.f!==b.f){$('edWk').innerHTML=(b.f==='biweekly'?[[0,'W1 & W3'],[1,'W2 & W4']]:[[0,'W1'],[1,'W2'],[2,'W3'],[3,'W4']]).map(([v,t])=>`<button type="button" data-w="${v}">${t}</button>`).join('');wr.dataset.f=b.f}
+   $('edWkLb').textContent=b.f==='biweekly'?'Which weeks of the 4-week cycle':'Which week of the 4-week cycle';
+   for(const x of $('edWk').children)x.setAttribute('aria-pressed',String(+x.dataset.w===wOf(b)))}
+  $('edCol').value=b.col||CM[b.c].c;$('edColReset').hidden=!b.col;
+  $('edS').value=String(b.s);$('edE').value=String(b.e)}
+ const sc=scope(),P=sc.parts;
+ $('scope').textContent=sc.label;
+ const cat={};for(const c of CATS)cat[c.k]=0;let pl=0;
+ for(const p of P){const st=stats(p.l);for(const c in cat)cat[c]+=st.cat[c];pl+=st.pl}
+ const tot=(D1-D0)*P.length,un=tot-pl;
+ $('kPl').textContent=dur(pl);$('kUn').textContent=dur(un);$('kTot').textContent=dur(tot);
+ const row=(n,m,c)=>`<div class="br"><span class="bn"><i class="sw${c?'':' un'}"${c?` style="background:${c}"`:''}></i>${n}</span><span class="bk"><i class="${c?'':'un'}" style="width:${(m/tot*100).toFixed(2)}%${c?';background:'+c:''}"></i></span><span class="bv">${m?dur(m):'–'}</span></div>`;
+ $('bars').innerHTML=CATS.map(c=>row(esc(cn(c.k)),cat[c.k],c.c)).join('')+row('Unplanned',un,null);
+ const om=new Map();
+ for(const p of P)for(const o of overlaps(p.l)){const k=p.d+'|'+o.a.id+'|'+o.b.id;let x=om.get(k);if(!x){x={...o,d:p.d,ws:[]};om.set(k,x)}if(p.w!=null)x.ws.push(p.w)}
+ const ov=[...om.values()],many=view!=='day';
+ $('ovl').innerHTML=ov.length?ov.map(o=>`<li><button type="button" class="lk" data-d="${o.d}" data-id="${esc(o.a.id)}">${many?DN[o.d].slice(0,3)+' · ':''}${esc(o.a.t||'Untitled')} &amp; ${esc(o.b.t||'Untitled')}${o.ws.length&&o.ws.length<4?`<small>${o.ws.map(w=>'W'+(w+1)).join(', ')} only</small>`:''}</button><span>${fmt(o.s)}–${fmt(o.e)}</span></li>`).join(''):'<li class="none">None</li>';
+ renderMeetings();
+ $('watS').hidden=view!=='day';
+ if(view==='day')$('wat').innerHTML=WATER.map(w=>{const at=list().filter(x=>x.s<=w&&w<x.e).map(x=>esc(x.t||'Untitled'));return`<li><span class="wt">${DROP}${fmt(w)}</span><span>${at.length?at.join(' &amp; '):'Unplanned'}</span></li>`}).join('');
+}
+function renderNote(){
+ $('note').textContent='The typical week is a sample: edit it, or bring your own plan in with More > Import. '+(storeOK?'Changes save in this browser.':'This browser cannot save here; use More > Export to keep your changes.')}
+function renderCats(){
+ const b=$('catBtn');b.textContent=catMode?'Done':'Rename';b.setAttribute('aria-expanded',String(catMode));
+ $('catEd').hidden=!catMode;$('bars').hidden=catMode;
+ for(const c of CATS){const i=$('cn-'+c.k);if(document.activeElement!==i)i.value=names[c.k]}}
+function applyNames(){for(const x of $('edCats').children)x.querySelector('span').textContent=cn(x.dataset.k);renderTL()}
+function btns(){$('undo').disabled=!hist.length;$('redo').disabled=!fut.length}
+function render(){renderNav();renderTabs();renderTL();if(view==='week')renderWkHead();if(view==='month')renderMonth();renderSide();renderCats();renderNow();btns()}
+function setView(v){
+ if(v!==view){
+  if(view!=='month'&&tlw.scrollHeight>tlw.clientHeight)tlTop=tlw.scrollTop;
+  view=v;
+  try{localStorage.setItem(UIKEY,JSON.stringify({view:v}))}catch(_){}}
+ render();
+ if(view==='month')tlw.scrollTop=0;else if(tlTop!=null)tlw.scrollTop=tlTop}
+
+function toast(msg,undoable){
+ const t=$('toast');t.textContent='';
+ const s=document.createElement('span');s.textContent=msg;t.append(s);
+ if(undoable){const u=document.createElement('button');u.type='button';u.textContent='Undo';u.onclick=()=>{undo();t.hidden=true};t.append(u)}
+ t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,5000)}
+function scrollToSel(){const el=sel&&els.get(sel);if(el)el.scrollIntoView({block:'nearest'})}
+function freeSlot(){
+ const g=gaps(list());
+ for(const[s,e]of g){const a=Math.max(s,420);if(e-a>=60)return a}
+ const f=g.find(([s,e])=>e-s>=SN);return f?f[0]:720}
+function addBlock(at){
+ const s=clamp(at??freeSlot(),D0,D1-SN),e=Math.min(s+60,D1);
+ act(()=>{const b={id:nid(),t:'New block',c:'work',s,e};list().push(b);sel=b.id});
+ scrollToSel();
+ if(matchMedia('(pointer:fine)').matches){const n=$('edName');n.focus();n.select()}}
+function dup(){
+ const b=find(sel);if(!b)return;
+ act(()=>{const len=b.e-b.s;let s=b.e;if(s+len>D1)s=Math.max(D0,D1-len);const n={...b,id:nid(),s,e:s+len};list().push(n);sel=n.id});
+ scrollToSel();toast('Duplicated',true)}
+function del(){
+ const b=find(sel);if(!b)return;
+ act(()=>{days[cur]=list().filter(x=>x.id!==b.id);sel=null});
+ toast(`Deleted "${b.t||'Untitled'}"`,true)}
+
+/* drag to move (in Week view also to another day), drag the bottom edge to resize */
+let asRAF=0,lastX=0,lastY=0;
+function moveTo(cx,cy){
+ const b=days[drag.d].find(x=>x.id===drag.id);if(!b)return;
+ const dm=snap((cy-drag.ln.getBoundingClientRect().top-drag.y0)/PPM);
+ let s=b.s,e=b.e,td=drag.td;
+ if(drag.size)e=clamp(drag.e+dm,drag.s+SN,D1);
+ else{
+  const len=drag.e-drag.s;s=clamp(drag.s+dm,D0,D1-len);e=s+len;
+  if(view==='week'){const r=wl.getBoundingClientRect();td=DAYS[clamp(Math.floor((cx-r.left)/r.width*DAYS.length),0,DAYS.length-1)][0]}}
+ if(s!==b.s||e!==b.e||td!==drag.td){b.s=s;b.e=e;drag.td=td;render()}}
+function autoScroll(){
+ if(!drag||!drag.moved){asRAF=0;return}
+ const r=tlw.getBoundingClientRect();let v=0;
+ if(lastY<r.top+40)v=-14;else if(lastY>r.bottom-40)v=14;
+ if(v){const t=tlw.scrollTop;tlw.scrollTop+=v;if(tlw.scrollTop!==t)moveTo(lastX,lastY)}
+ asRAF=requestAnimationFrame(autoScroll)}
+const tl=$('tl');
+tl.addEventListener('pointerdown',e=>{
+ if(drag)return;
+ const el=e.target.closest('.blk');if(!el||e.button!==0)return;
+ const ln=el.closest('.lane'),d=ln&&ln.dataset.d,id=el.dataset.id,b=d&&days[d]&&days[d].find(x=>x.id===id);if(!b)return;
+ if(e.pointerType!=='mouse'&&sel!==id)return;
+ cur=d;
+ drag={id,el,ln,d,td:d,size:!!e.target.closest('.grip'),cx:e.clientX,cy:e.clientY,y0:e.clientY-ln.getBoundingClientRect().top,s:b.s,e:b.e,moved:false,before:snapStr(),pid:e.pointerId};
+ try{el.setPointerCapture(e.pointerId)}catch(_){}
+});
+tl.addEventListener('pointermove',e=>{
+ if(!drag||e.pointerId!==drag.pid)return;
+ lastX=e.clientX;lastY=e.clientY;
+ if(!drag.moved){
+  if(Math.abs(e.clientY-drag.cy)<4&&!(view==='week'&&!drag.size&&Math.abs(e.clientX-drag.cx)>=8))return;
+  drag.moved=true;drag.el.classList.add('drag');sel=drag.id;if(!asRAF)asRAF=requestAnimationFrame(autoScroll)}
+ moveTo(e.clientX,e.clientY)});
+function endDrag(e){
+ if(!drag||e.pointerId!==drag.pid)return;
+ const d=drag;drag=null;d.el.classList.remove('drag');d.el.style.transform='';
+ if(!d.moved)return;
+ noClickUntil=performance.now()+400;
+ const moved=d.td!==d.d;
+ if(moved){const b=days[d.d].find(x=>x.id===d.id);if(b){days[d.d]=days[d.d].filter(x=>x.id!==d.id);days[d.td].push(b);cur=d.td;sel=b.id}}
+ pushHist(d.before);render();
+ if(moved)toast(`Moved to ${DN[d.td]}`,true)}
+tl.addEventListener('pointerup',endDrag);
+tl.addEventListener('pointercancel',endDrag);
+tl.addEventListener('click',e=>{
+ if(performance.now()<noClickUntil)return;
+ const el=e.target.closest('.blk');
+ if(el){cur=el.closest('.lane').dataset.d;sel=el.dataset.id}else sel=null;
+ render()});
+tl.addEventListener('dblclick',e=>{
+ if(e.target.closest('.blk'))return;
+ const ln=e.target.closest('.lane');if(!ln)return;
+ cur=ln.dataset.d;
+ addBlock(D0+Math.floor((e.clientY-ln.getBoundingClientRect().top)/PPM/SN)*SN)});
+
+/* editor */
+const nm=$('edName');let nameBefore=null;
+nm.addEventListener('focus',()=>{nameBefore=snapStr()});
+nm.addEventListener('input',()=>{const b=find(sel);if(!b)return;b.t=nm.value.slice(0,80);renderTL();if(view==='month')renderMonth();renderSide();save()});
+nm.addEventListener('change',()=>{if(nameBefore!==null)pushHist(nameBefore);nameBefore=snapStr();render()});
+nm.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key==='Escape')nm.blur()});
+$('edCats').addEventListener('click',e=>{const x=e.target.closest('[data-k]');if(!x)return;act(()=>{const b=find(sel);if(b){b.c=x.dataset.k;delete b.col}})});
+$('edFreq').addEventListener('click',e=>{
+ const x=e.target.closest('[data-f]'),b=find(sel);if(!x||!b)return;
+ const f=x.dataset.f,key=norm(b.t);let n=0;
+ act(()=>{for(const[d]of DAYS)for(const o of days[d])if(o.id===b.id||(key&&norm(o.t)===key)){if(f)o.f=f;else delete o.f;if(!(o.f==='monthly'||(o.f==='biweekly'&&o.w===1)))delete o.w;n++}});
+ if(n>1)toast(`${f?FM[f].n:'Not a meeting'}: set on ${n} "${b.t.trim()}" blocks`,true)});
+$('edWk').addEventListener('click',e=>{
+ const x=e.target.closest('[data-w]'),b=find(sel);if(!x||!b||!(b.f==='biweekly'||b.f==='monthly'))return;
+ const w=+x.dataset.w,f=b.f,key=norm(b.t);let n=0;
+ act(()=>{for(const[d]of DAYS)for(const o of days[d])if(o.id===b.id||(key&&o.f===f&&norm(o.t)===key)){if(w)o.w=w;else delete o.w;n++}});
+ toast(`${b.t.trim()||'Meeting'}: ${f==='biweekly'?(w?'W2 & W4':'W1 & W3'):'W'+(w+1)}${n>1?` (${n} blocks)`:''}`,true)});
+$('mtg').addEventListener('toggle',e=>{if(e.target.classList.contains('mx'))mOpen=e.target.open},true);
+const col=$('edCol');let colBefore=null;
+col.addEventListener('input',()=>{const b=find(sel);if(!b)return;if(colBefore===null)colBefore=snapStr();b.col=col.value.toLowerCase();renderTL();if(view==='month')renderMonth();save()});
+col.addEventListener('change',()=>{if(colBefore!==null)pushHist(colBefore);colBefore=null;render()});
+$('edColReset').onclick=()=>act(()=>{const b=find(sel);if(b)delete b.col});
+$('edS').onchange=()=>act(()=>{const b=find(sel);if(!b)return;const len=b.e-b.s,s=+$('edS').value;b.s=s;b.e=Math.min(s+len,D1);if(b.e-b.s<SN)b.e=b.s+SN});
+$('edE').onchange=()=>act(()=>{const b=find(sel);if(b)b.e=Math.max(+$('edE').value,b.s+SN)});
+$('edDup').onclick=dup;
+$('edDel').onclick=del;
+$('edClose').onclick=()=>{sel=null;render()};
+$('edCopy').onchange=e=>{
+ const d=e.target.value;e.target.value='';const b=find(sel);if(!d||!b)return;
+ const key=norm(b.t),to=d==='*'?DAYS.map(x=>x[0]).filter(x=>x!==cur&&!(key&&days[x].some(o=>norm(o.t)===key))):[d];
+ if(!to.length){toast('Every weekday already has it');return}
+ act(()=>{for(const t of to)days[t].push({...b,id:nid()})});
+ toast(`Copied to ${to.map(x=>DN[x].slice(0,3)).join(', ')}`,true)};
+
+/* toolbar, views, weeks, tabs, summary */
+$('undo').onclick=undo;
+$('redo').onclick=redo;
+$('add').onclick=()=>addBlock();
+$('views').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b)setView(b.dataset.v)});
+$('prev').onclick=()=>{wk0=addDays(wk0,view==='month'?-28:-7);render()};
+$('next').onclick=()=>{wk0=addDays(wk0,view==='month'?28:7);render()};
+$('today').onclick=()=>{wk0=thisMon();render()};
+$('cwSel').onchange=e=>{const v=+e.target.value,c0=cwOf(thisMon());if(v===c0)return;act(()=>{cyc=mod4(cyc+v-c0)});toast(`This week is now W${v+1}`,true)};
+$('wkh').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;cur=b.dataset.d;sel=null;setView('day')});
+$('mon').addEventListener('click',e=>{
+ const c=e.target.closest('.chip');
+ if(c){cur=c.dataset.d;sel=c.dataset.id;render();return}
+ const w=e.target.closest('.mw');
+ if(w){const[y,m,d]=w.dataset.mon.split('-').map(Number);wk0=new Date(y,m-1,d);setView('week')}});
+tabs.addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;cur=b.dataset.d;sel=null;render()});
+/* rename categories */
+const ce=$('catEd');
+$('catBtn').onclick=()=>{catMode=!catMode;render()};
+ce.addEventListener('focusin',e=>{if(e.target.dataset.k)catBefore=snapStr()});
+ce.addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;names[k]=e.target.value.slice(0,24);applyNames();save()});
+ce.addEventListener('focusout',e=>{
+ const k=e.target.dataset.k;if(!k)return;
+ names[k]=e.target.value.trim().slice(0,24)||CM[k].n;e.target.value=names[k];applyNames();
+ if(catBefore!==null)pushHist(catBefore);catBefore=null;save();btns()});
+ce.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.k)e.target.blur()});
+ce.addEventListener('click',e=>{if(e.target.id!=='catReset')return;act(()=>{names=cleanNames(null)});toast('Category names back to default',true)});
+$('ovl').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(!b)return;cur=b.dataset.d;sel=b.dataset.id;render();scrollToSel()});
+$('resetDay').onclick=()=>{menu.open=false;act(()=>{days[cur]=tplDay(cur);sel=null});toast(`${DN[cur]} reset to typical`,true)};
+$('resetWeek').onclick=()=>{menu.open=false;act(()=>{days=tplWeek();sel=null});toast('Week reset to typical',true)};
+$('exp').onclick=()=>{
+ menu.open=false;
+ const o={v:1,days,names};if(cyc)o.cyc=cyc;
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(o,null,1)],{type:'application/json'}));
+ a.download='time-blocks.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+$('imp').onchange=async e=>{
+ menu.open=false;const f=e.target.files[0];e.target.value='';if(!f)return;
+ try{const j=JSON.parse(await f.text()),d=clean(j&&j.days?j.days:j);if(!d)throw new Error('bad');act(()=>{days=d;if(j&&j.names)names=cleanNames(j.names);if(j&&Number.isInteger(j.cyc))cyc=mod4(j.cyc);sel=null});toast('Week imported',true)}
+ catch(_){toast('That file is not a planner export')}};
+document.addEventListener('click',e=>{if(menu.open&&!menu.contains(e.target))menu.open=false});
+addEventListener('keydown',e=>{
+ const typing=/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement?.tagName||'');
+ const k=e.key.toLowerCase();
+ if(e.ctrlKey||e.metaKey){
+  if(typing)return;
+  if(k==='z'&&!e.shiftKey){undo();e.preventDefault()}
+  else if(k==='y'||(k==='z'&&e.shiftKey)){redo();e.preventDefault()}
+  else if(k==='d'&&sel){dup();e.preventDefault()}
+  return}
+ if(typing)return;
+ const fe=document.activeElement;
+ if(e.key==='Enter'&&fe?.classList.contains('blk')){cur=fe.closest('.lane').dataset.d;sel=fe.dataset.id;render();return}
+ if(!sel)return;
+ if(e.key==='Escape'){sel=null;render()}
+ else if(e.key==='Delete'||e.key==='Backspace'){del();e.preventDefault()}
+ else if(e.key==='ArrowUp'||e.key==='ArrowDown'){
+  const d=e.key==='ArrowUp'?-SN:SN;
+  act(()=>{const b=find(sel);if(!b)return;if(e.shiftKey)b.e=clamp(b.e+d,b.s+SN,D1);else{const len=b.e-b.s;b.s=clamp(b.s+d,D0,D1-len);b.e=b.s+len}});
+  e.preventDefault()}
+});
+
+buildStatic();
+renderNote();
+render();
+setInterval(renderNow,60000);
+requestAnimationFrame(()=>{const d=new Date(),m=d.getHours()*60+d.getMinutes(),t=DN[todayKey()]&&m>D0+60&&m<D1?m-60:420,top=(t-D0)*PPM;tlTop=top;if(view!=='month')tlw.scrollTop=top});
+}
+</script>
+</body>
+</html>
