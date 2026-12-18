@@ -141,7 +141,9 @@ ul{list-style:none;margin:0;padding:0}
 .note{margin:20px 0 0;font-size:13px;color:var(--mut)}
 .cath{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:14px 0 4px}
 .cath h3{margin:0}
-#catBtn{min-height:36px;padding:0 12px;font-size:14px}
+#catBtn,#dmsBtn{min-height:36px;padding:0 12px;font-size:14px}
+#dmsBtn[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.ml li.xd{opacity:.55}
 #catEd{display:grid;gap:8px;margin-top:6px}
 .cr{display:flex;align-items:center;gap:10px;font-size:15px;color:var(--ink)}
 .cr .sw{width:14px;height:14px}
@@ -238,7 +240,7 @@ ul{list-style:none;margin:0;padding:0}
   <div class="cath"><h3>Categories</h3><button type="button" id="catBtn" aria-controls="catEd" aria-expanded="false">Rename</button></div>
   <div id="bars"></div>
   <div id="catEd" hidden></div>
-  <h3>Meetings</h3>
+  <div class="cath"><h3>Meetings</h3><button type="button" id="dmsBtn" aria-pressed="false" title="Leave DMS meetings out of the meeting totals">Exclude DMS</button></div>
   <div id="mtg"></div>
   <h3>Overlaps</h3>
   <ul id="ovl"></ul>
@@ -329,8 +331,8 @@ let storeOK=true,raw=null,weeks=null,names=null;
 try{raw=localStorage.getItem(KEY)}catch(e){storeOK=false}
 try{const j=JSON.parse(raw||'null');if(j&&j.v===2){weeks=cleanWeeks(j.weeks);names=cleanNames(j.names)}}catch(e){}
 if(!weeks){weeks=tplAll();names=cleanNames(null)}
-let view='month',cw=0;
-try{const u=JSON.parse(localStorage.getItem(UIKEY)||'null');if(u){if(['day','week','month'].includes(u.view))view=u.view;if([0,1,2,3].includes(u.w))cw=u.w}}catch(e){}
+let view='month',cw=0,exDMS=false;
+try{const u=JSON.parse(localStorage.getItem(UIKEY)||'null');if(u){if(['day','week','month'].includes(u.view))view=u.view;if([0,1,2,3].includes(u.w))cw=u.w;if(typeof u.dms==='boolean')exDMS=u.dms}}catch(e){}
 let cur=DN[todayKey()]?todayKey():'mon',sel=null,hist=[],fut=[],drag=null,noClickUntil=0,saveT=0,toastT=0,catMode=false,catBefore=null,mOpen=false,tlTop=null;
 const snapStr=()=>JSON.stringify({weeks,names});
 const list=()=>weeks[cw][cur];
@@ -339,7 +341,7 @@ const els=new Map();
 const tabs=$('tabs'),lane=$('lane'),wl=$('wl'),nowEl=$('now'),tlw=$('tlw'),menu=$('menu');
 
 function save(){clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify({v:2,weeks,names}));storeOK=true}catch(e){storeOK=false}renderNote()},250)}
-function saveUI(){try{localStorage.setItem(UIKEY,JSON.stringify({view,w:cw}))}catch(_){}}
+function saveUI(){try{localStorage.setItem(UIKEY,JSON.stringify({view,w:cw,dms:exDMS}))}catch(_){}}
 function pushHist(before){if(before===snapStr())return;hist.push(before);if(hist.length>100)hist.shift();fut=[];save()}
 function act(fn){const before=snapStr();fn();pushHist(before);render()}
 function restore(s){const o=JSON.parse(s);weeks=o.weeks;names=o.names}
@@ -366,6 +368,8 @@ function meetings(){
  weeks.forEach((wk,w)=>{for(const[d]of DAYS)for(const b of wk[d]){const k=norm(b.t);if(!k)continue;let g=G.get(k);if(!g){g={t:b.t.trim(),n:0,mo:0,ws:new Set(),ds:new Set()};G.set(k,g)}g.n++;g.mo+=b.e-b.s;g.ws.add(w);g.ds.add(d)}});
  for(const g of G.values()){const ws=[...g.ws].sort();g.k=ws.length===NW&&g.n>=4*NW?'daily':ws.length===NW&&g.n===NW?'weekly':ws.length===2&&g.n===2&&ws[1]-ws[0]===2?'biweekly':ws.length===1&&g.n===1?'monthly':'other'}
  return[...G.values()]}
+/* DMS = the daily DMS meetings ("DMS 2", "DMS 3", ...); the Exclude DMS button leaves them out of the meeting totals */
+const isDMS=t=>/^dms\b/i.test(String(t||'').trim());
 const fqTxt=g=>g.k==='other'?`${g.n}× a month`:FM[g.k].n;
 const dayTxt=g=>g.ds.size===DAYS.length?'Mon–Fri':DAYS.filter(([d])=>g.ds.has(d)).map(d=>d[1]).join(', ');
 const wkTxt=g=>g.ws.size===NW?'W1–W4':[...g.ws].sort().map(w=>WN[w]).join(', ');
@@ -459,14 +463,17 @@ function renderMonth(){
  $('mon').innerHTML=h+'</div>';
 }
 function renderMeetings(gs){
+ $('dmsBtn').setAttribute('aria-pressed',String(exDMS));
  gs=[...gs].sort((a,b)=>b.mo-a.mo);
  if(!gs.length){$('mtg').innerHTML='<p class="none">No blocks yet.</p>';return}
+ const dm=gs.filter(g=>isDMS(g.t)),cnt=exDMS?gs.filter(g=>!isDMS(g.t)):gs,dmo=dm.reduce((a,g)=>a+g.mo,0);
+ const ex=!exDMS?'':dm.length?`<p class="mo">Left out: ${dm.length} DMS meeting${dm.length>1?'s':''} · ${dur(Math.round(dmo/NW))} a week · ${dur(dmo)} a month.</p>`:'<p class="mo">No DMS meetings in W1–W4.</p>';
  let tn=0,tw=0,tmo=0;
  const rows=FQ.map(f=>{
-  const s=gs.filter(g=>g.k===f.k);if(!s.length&&f.k==='other')return'';
+  const s=cnt.filter(g=>g.k===f.k);if(!s.length&&f.k==='other')return'';
   const mo=s.reduce((a,g)=>a+g.mo,0),w=Math.round(mo/NW);tn+=s.length;tw+=w;tmo+=mo;
   return`<tr><td>${f.n}</td><td>${s.length||'–'}</td><td>${s.length?dur(w):'–'}</td><td>${s.length?dur(mo):'–'}</td></tr>`}).join('');
- $('mtg').innerHTML=`<table class="mt"><thead><tr><th>Frequency</th><th>Meetings</th><th>Per week</th><th>Per month</th></tr></thead><tbody>${rows}</tbody><tfoot><tr><td>Total</td><td>${tn}</td><td>${dur(tw)}</td><td>${dur(tmo)}</td></tr></tfoot></table><p class="mo">Worked out from W1–W4. Per week = per month ÷ 4.</p><details class="mx"${mOpen?' open':''}><summary>Each meeting</summary><ul class="ml">${gs.map(g=>`<li><span>${esc(g.t)}<small>${fqTxt(g)} · ${dayTxt(g)} · ${wkTxt(g)}</small></span><span>${dur(g.mo)} / month</span></li>`).join('')}</ul></details>`;
+ $('mtg').innerHTML=`<table class="mt"><thead><tr><th>Frequency</th><th>Meetings</th><th>Per week</th><th>Per month</th></tr></thead><tbody>${rows}</tbody><tfoot><tr><td>Total</td><td>${tn}</td><td>${dur(tw)}</td><td>${dur(tmo)}</td></tr></tfoot></table>${ex}<p class="mo">Worked out from W1–W4. Per week = per month ÷ 4.</p><details class="mx"${mOpen?' open':''}><summary>Each meeting</summary><ul class="ml">${gs.map(g=>{const x=exDMS&&isDMS(g.t);return`<li${x?' class="xd"':''}><span>${esc(g.t)}<small>${fqTxt(g)} · ${dayTxt(g)} · ${wkTxt(g)}${x?' · not in total':''}</small></span><span>${dur(g.mo)} / month</span></li>`}).join('')}</ul></details>`;
 }
 /* what the summary covers: one day of the shown week, the shown week, or W1-W4 */
 function scope(){
@@ -603,6 +610,7 @@ nm.addEventListener('input',()=>{const b=find(sel);if(!b)return;if(nameBefore===
 nm.addEventListener('change',()=>{if(nameBefore!==null)pushHist(nameBefore);nameBefore=null;render()});
 nm.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key==='Escape')nm.blur()});
 $('edCats').addEventListener('click',e=>{const x=e.target.closest('[data-k]');if(!x)return;act(()=>{const b=find(sel);if(b){b.c=x.dataset.k;delete b.col}})});
+$('dmsBtn').onclick=()=>{exDMS=!exDMS;saveUI();renderSide()};
 $('mtg').addEventListener('toggle',e=>{if(e.target.classList.contains('mx'))mOpen=e.target.open},true);
 const col=$('edCol');let colBefore=null;
 col.addEventListener('input',()=>{const b=find(sel);if(!b)return;if(colBefore===null)colBefore=snapStr();b.col=col.value.toLowerCase();renderTL();if(view==='month')renderMonth();save()});
